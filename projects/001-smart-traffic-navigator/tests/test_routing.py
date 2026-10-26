@@ -84,5 +84,22 @@ class AStarTests(unittest.TestCase):
             self.assertAlmostEqual(astar(graph, coords, a, b, speed)[1], dijkstra(graph, a, b)[1])
 
 
+class CityTests(unittest.TestCase):
+    def test_grid_city_is_connected_and_avenues_are_faster(self):
+        from city import AVENUE_KMH, BLOCK_M, grid_city, minutes
+        roads, coords = grid_city(n=20, closed=0.3, seed=3)
+        graph = graph_from_roads(roads)
+        self.assertEqual(len(graph), 400)
+        for target in coords:
+            self.assertLess(dijkstra(graph, (0, 0), target)[1], float("inf"))
+        self.assertLess(len(roads), 2 * 20 * 19)          # some streets really are closed
+        self.assertAlmostEqual(min(roads.values()), minutes(BLOCK_M, AVENUE_KMH))
+
+    def test_same_seed_same_city(self):
+        from city import grid_city
+        self.assertEqual(grid_city(10, seed=5), grid_city(10, seed=5))
+        self.assertNotEqual(grid_city(10, seed=5)[0], grid_city(10, seed=6)[0])
+
+
 if __name__ == "__main__":
     unittest.main()
