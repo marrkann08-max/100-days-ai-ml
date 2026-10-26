@@ -47,3 +47,54 @@ def dijkstra(graph, source, destination):
         route.append(node)
         node = previous[node]
     return route[::-1], best[destination]
+
+
+def astar(graph, coords, source, destination, speed):
+    """A*: Dijkstra that also looks ahead.
+
+    Each frontier entry is ordered by (time so far + a guess of the time left).
+    The guess is the straight-line distance divided by the fastest speed on any
+    road, so it never overestimates and the route found is still the fastest.
+    Returns (route, minutes, intersections settled).
+    """
+    gx, gy = coords[destination]
+
+    def guess(node):
+        x, y = coords[node]
+        return ((x - gx) ** 2 + (y - gy) ** 2) ** 0.5 / speed
+
+    best = {source: 0}
+    previous = {source: None}
+    frontier = [(guess(source), 0, source)]
+    settled = set()
+    while frontier:
+        _, time, node = heapq.heappop(frontier)
+        if node in settled:
+            continue
+        settled.add(node)
+        if node == destination:
+            break
+        for neighbour, minutes in graph.get(node, ()):
+            candidate = time + minutes
+            if candidate < best.get(neighbour, float("inf")):
+                best[neighbour] = candidate
+                previous[neighbour] = node
+                heapq.heappush(frontier, (candidate + guess(neighbour), candidate, neighbour))
+    if destination not in settled:
+        return [], float("inf"), len(settled)
+    route, node = [], destination
+    while node is not None:
+        route.append(node)
+        node = previous[node]
+    return route[::-1], best[destination], len(settled)
+
+
+def max_speed(graph, coords):
+    """Fastest distance-per-minute over all roads: what makes the A* guess safe."""
+    fastest = 0.0
+    for a, edges in graph.items():
+        for b, minutes in edges:
+            (x1, y1), (x2, y2) = coords[a], coords[b]
+            if minutes > 0:
+                fastest = max(fastest, ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5 / minutes)
+    return fastest or 1.0
