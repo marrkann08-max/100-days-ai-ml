@@ -45,6 +45,10 @@ The jam made road E–A 2.5× slower, but the trip only got 20% longer, because 
 - A heap turns that into almost linear growth. At 1,600 intersections it is 75× faster.
 - A\* settles a third as many intersections as Dijkstra, because its straight-line guess steers the search towards the destination instead of spreading out in every direction. All three always agree on the travel time; the benchmark asserts it.
 
+![Intersections settled by Dijkstra and A* on the same trip](results/search.png)
+
+`draw_search.py` shows why: on this diagonal trip Dijkstra (left) settles intersections in every direction, A\* (right) mostly inside the band between start and goal. The two green routes look different but take exactly the same time; a grid has many equally fast staircases. On this trip the saving is smaller than in the benchmark, because straight-line distance underestimates block-by-block travel on a grid.
+
 ## Rush hour: what does rerouting save?
 
 `rush_hour.py` slows every avenue down and drives 300 random trips across a 40 × 40 city twice: once on the route you'd take from habit (fastest in free flow) and once on a route recomputed for rush hour ([table](results/rush_hour.md)).
