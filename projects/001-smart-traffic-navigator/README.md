@@ -30,6 +30,21 @@ py analyze.py         # average route time per condition -> traffic_comparison.p
 
 The jam made road E–A 2.5× slower, but the trip only got 20% longer, because a different route was nearly as good. That gap is the whole point of rerouting.
 
+## Scaling up
+
+`main.py` finds the next intersection by scanning all of them, which is fine for 5. To see how that holds up, `routing.py` adds a heap-based Dijkstra and **A\***, and `city.py` builds grid cities with fast avenues every 4 blocks and 8% of side streets closed. `benchmark.py` times all three ([full table](results/benchmark.md)):
+
+| Intersections | main.py scan | Heap Dijkstra | A* | Settled by Dijkstra | Settled by A* |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 0.7 ms | 0.11 ms | 0.08 ms | 56 | 23 |
+| 400 | 8.2 ms | 0.35 ms | 0.17 ms | 177 | 55 |
+| 1,600 | 159 ms | 2.1 ms | 1.3 ms | 947 | 421 |
+| 6,400 | too slow | 7.3 ms | 2.8 ms | 2,862 | 871 |
+
+- The scan grows with the square of the city: 4× the intersections, about 20× the time.
+- A heap turns that into almost linear growth. At 1,600 intersections it is 75× faster.
+- A\* settles a third as many intersections as Dijkstra, because its straight-line guess steers the search towards the destination instead of spreading out in every direction. All three always agree on the travel time; the benchmark asserts it.
+
 ## What I learned
 
 - Dijkstra is greedy, and that is safe only because travel times are never negative.
