@@ -45,6 +45,19 @@ The jam made road E–A 2.5× slower, but the trip only got 20% longer, because 
 - A heap turns that into almost linear growth. At 1,600 intersections it is 75× faster.
 - A\* settles a third as many intersections as Dijkstra, because its straight-line guess steers the search towards the destination instead of spreading out in every direction. All three always agree on the travel time; the benchmark asserts it.
 
+## Rush hour: what does rerouting save?
+
+`rush_hour.py` slows every avenue down and drives 300 random trips across a 40 × 40 city twice: once on the route you'd take from habit (fastest in free flow) and once on a route recomputed for rush hour ([table](results/rush_hour.md)).
+
+| Avenues slower by | Trips rerouted | Habit | Navigator | Saved |
+| ---: | ---: | ---: | ---: | ---: |
+| 1.5× | 7% | 10.1 min | 10.1 min | 0.3% |
+| 2× | 85% | 13.2 min | 13.2 min | 0.7% |
+| 3× | 98% | 19.5 min | 13.3 min | 32% |
+| 4× | 98% | 25.7 min | 13.4 min | 48% |
+
+There is a tipping point, not a gradual gain. Avenues are twice as fast as side streets, so until they slow down by more than 2× the habit route is still about as good (at exactly 2× they tie, which is why so many trips "reroute" for almost no gain). Past 2× the side streets win, and the navigator's trip time barely moves while the habit trip keeps getting worse.
+
 ## What I learned
 
 - Dijkstra is greedy, and that is safe only because travel times are never negative.
