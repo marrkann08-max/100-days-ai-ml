@@ -6,13 +6,17 @@ A small city of five intersections, drawn with Python's `turtle`. A yellow car d
 
 ## Run it
 
+Double-click `run.cmd`, or from a terminal:
+
 ```powershell
-cd projects\001-smart-traffic-navigator
-py main.py            # the animated city (T toggles the traffic jam)
-py analyze.py         # average route time per condition -> traffic_comparison.png
+cd projects-smart-traffic-navigator
+.un.cmd            # the animated city (T toggles the traffic jam)
+.un.cmd analyze    # average route time per condition -> traffic_comparison.png
+.un.cmd bench      # route finder benchmark, rush hour and the search picture -> results/
+.un.cmd test       # 10 tests
 ```
 
-`analyze.py` needs `pandas` and `matplotlib` (`py -m pip install pandas matplotlib`). `main.py` only uses the standard library.
+`main.py`, `routing.py`, `benchmark.py` and `rush_hour.py` only use the standard library. `analyze.py` and `draw_search.py` need `pandas` and `matplotlib` (`requirements.txt`; `run.cmd` installs them).
 
 ## How it works
 
