@@ -59,6 +59,19 @@ Results from headless runs (`--headless`), averaged over the last 10 generations
 
 ![With full solidarity: almost everyone survives](assets/solidarity.png)
 
+### Can abundance fix greed?
+
+If people grab because there isn't enough, more food should calm them down. `abundance.py` raises the daily feast and evolves 120 generations with no solidarity ([table](results/abundance.md)):
+
+| Food per day | Survival | Portion at the top | Portion at the bottom |
+| ---: | ---: | ---: | ---: |
+| 1.1× everyone's ration | 42% | 2.93 | 2.86 |
+| 1.5× | 54% | 2.94 | 2.89 |
+| 2× | 71% | 2.93 | 2.91 |
+| 3× | 100% | 2.97 | 2.98 |
+
+**More food saves lives but changes nobody's behaviour.** Every inmate still takes almost the maximum (3 rations) at every level. Survival only rises because the platform carries more to the bottom before it runs out, and at 3× there is simply enough for everyone to be greedy. Under individual selection, taking less is never rewarded, however much there is. Only solidarity changed what the inmates evolved to do.
+
 ## How it works
 
 ```text
