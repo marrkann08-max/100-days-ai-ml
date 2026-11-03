@@ -92,6 +92,19 @@ class SettingsTests(unittest.TestCase):
             self.assertEqual(loaded.screen_width, 30)
             self.assertEqual(loaded.camera_y, loaded.screen_height / 2 + loaded.camera_offset)
 
+    def test_defaults_have_no_problems(self):
+        self.assertEqual(Settings().problems(), [])
+
+    def test_common_mistakes_are_caught(self):
+        mm = Settings(screen_width=340, screen_height=190)               # millimetres, not cm
+        self.assertEqual(len(mm.problems()), 2)
+        swapped = Settings(screen_width=19, screen_height=34)
+        self.assertTrue(any("swapped" in p for p in swapped.problems()))
+        backwards = Settings(photo_near=150, photo_far=120)
+        self.assertTrue(any("less than photo_far" in p for p in backwards.problems()))
+        self.assertTrue(Settings(camera="usb").problems())
+        self.assertTrue(Settings(ipd=63).problems())                     # mm again
+
 
 class RenderTests(unittest.TestCase):
     def setUp(self):

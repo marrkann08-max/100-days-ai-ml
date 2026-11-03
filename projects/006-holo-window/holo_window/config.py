@@ -16,6 +16,29 @@ class Settings:
     photo_near: float = 4.0      # where the closest part of a photo sits behind the glass, cm
     photo_far: float = 120.0
 
+    # Sensible ranges. A value outside them is almost always a typo (mm instead of cm,
+    # a diagonal instead of a width) and would quietly ruin the illusion.
+    LIMITS = {
+        "screen_width": (10, 200), "screen_height": (5, 120), "camera_offset": (-5, 10),
+        "fov": (30, 120), "ipd": (4.5, 8.0), "predict": (0, .15),
+        "photo_near": (0, 100), "photo_far": (10, 1000),
+    }
+
+    def problems(self):
+        """Human-readable list of settings that look wrong. Empty means all good."""
+        out = []
+        for name, (lo, hi) in self.LIMITS.items():
+            value = getattr(self, name)
+            if not isinstance(value, (int, float)) or not lo <= value <= hi:
+                out.append(f"{name} = {value!r} is outside {lo}-{hi}")
+        if self.photo_near >= self.photo_far:
+            out.append(f"photo_near ({self.photo_near}) must be less than photo_far ({self.photo_far})")
+        if isinstance(self.screen_width, (int, float)) and isinstance(self.screen_height, (int, float))                 and self.screen_height > self.screen_width:
+            out.append("screen_height is larger than screen_width: are they swapped?")
+        if not isinstance(self.camera, int) or self.camera < 0:
+            out.append(f"camera = {self.camera!r} must be a camera number like 0 or 1")
+        return out
+
     @property
     def camera_y(self):
         return self.screen_height / 2 + self.camera_offset
@@ -60,4 +83,6 @@ def load_settings(path):
             settings.save(path)
         except OSError:
             pass
+    for problem in settings.problems():
+        print(f"config.json: {problem}. Fix it or delete config.json to start again.", file=sys.stderr)
     return settings
