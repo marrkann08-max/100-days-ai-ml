@@ -95,6 +95,19 @@ Triangles that span a big depth jump (such as the edge of the rover against the 
 - **Depth error grows with distance squared.** Twice as far away, the eyes are half as far apart in the image, and each pixel of noise is worth four times as much depth.
 - That matches what it feels like: leaning left and right is rock solid, leaning in and out shimmers a little, and sitting far back makes it worse. The One Euro filter is there mostly for depth.
 
+## Is the smoothing tuned well?
+
+Smoothing trades **jitter** (the picture wobbling while you sit still) against **lag** (the picture trailing behind when you lean quickly). `filter_study.py` drives a synthetic 20-second head path through each option with the noise measured above ([table](results/filter_study.md)):
+
+| Filter | Jitter when still | Error while leaning fast |
+| --- | ---: | ---: |
+| none | 1.44 cm | 1.39 cm |
+| moving average (α = 0.3) | 0.74 cm | 2.37 cm |
+| **One Euro, app default** (min_cutoff 0.8, β 0.08) | **0.68 cm** | **1.55 cm** |
+| One Euro, β 0.3 | 0.90 cm | 1.17 cm |
+
+A plain moving average can only buy calm with lag: halving the jitter costs 70% more error during a lean. One Euro gets the same calm for 11% more, because it raises its cutoff when the head speeds up. A higher β (0.3) follows leans even better than no filter at all, but lets more wobble through when still. The default stays: in this app wobble is what breaks the illusion, while a lean that lands 1.5 cm late is hard to notice.
+
 ## Command-line options
 
 ```powershell
