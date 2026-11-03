@@ -80,6 +80,21 @@ Triangles that span a big depth jump (such as the edge of the rover against the 
 - **Latency:** the filter's velocity estimate is used to predict 30 ms ahead, hiding part of the camera's lag.
 - **Threads:** face tracking and depth estimation run on background threads, and depth estimation is capped at half the CPU cores, so the render loop holds 60 fps even while a photo is being converted.
 
+## How precise is the tracking?
+
+`accuracy.py` puts a virtual viewer at known positions, projects their irises into a 640 × 480 camera exactly like the real one, jitters the landmarks by a pixel or two, and runs the app's own `eye_from_landmarks()` ([full table](results/accuracy.md)). With 1 px of landmark noise:
+
+| Distance | Depth error | Sideways error |
+| ---: | ---: | ---: |
+| 40 cm | 0.5 cm | 0.11 cm |
+| 60 cm | 1.2 cm | 0.17 cm |
+| 80 cm | 2.1 cm | 0.23 cm |
+| 120 cm | 4.6 cm | 0.32 cm |
+
+- **Sideways is about 10× more precise than depth.** Sideways position comes from where the eyes are; depth comes from the small gap between them (about 60 px at 60 cm), so one pixel of noise is a much bigger share of it.
+- **Depth error grows with distance squared.** Twice as far away, the eyes are half as far apart in the image, and each pixel of noise is worth four times as much depth.
+- That matches what it feels like: leaning left and right is rock solid, leaning in and out shimmers a little, and sitting far back makes it worse. The One Euro filter is there mostly for depth.
+
 ## Command-line options
 
 ```powershell
