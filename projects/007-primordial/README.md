@@ -92,6 +92,20 @@ In the app, the search runs in a few milliseconds per frame between drawing. It 
 
 ![Thaith, a species of striped cells](assets/thaith.gif)
 
+## What the species have in common
+
+`species_stats.py` compares the 10 saved species with 5,000 random matrices of the same size, the kind discovery starts from ([table](results/species_stats.md)). Each number is a percentile: 50 means "typical of a random start".
+
+| | Median percentile | Range across species |
+| --- | ---: | --- |
+| **Pull** (mean attraction) | **92** | 70 – 99 |
+| Self-attraction (diagonal) | 54 | 15 – 88 |
+| Asymmetry (‖M − Mᵀ‖ / ‖M‖) | 36 | 16 – 96 |
+
+- **Every species leans towards attraction.** Not one is below the 70th percentile. Random rules are as likely to push everything apart as to pull it together, and a world that mostly repels stays a gas, which the score gives zero.
+- **Liking your own type is not required.** Self-attraction is all over the place; several species have particles that avoid their own kind and only hold together through other types.
+- **Asymmetry is not the secret either.** I expected the chasing, swimming species to have one-sided matrices, and the four 6-type species do (83rd–96th). But the 4- and 5-type species are *more* symmetric than random and still move. With few types, a small asymmetric part is enough.
+
 ## Command-line options
 
 ```powershell
