@@ -150,5 +150,29 @@ class LifenessTests(unittest.TestCase):
                         score(measure(many, moved(many), kinds, self.size, .1, 6, 200)))
 
 
+
+class SpeciesFileTests(unittest.TestCase):
+    def test_bad_species_files_are_rejected_with_a_reason(self):
+        cases = {
+            "no matrix": {"name": "x"},
+            "not square": {"matrix": [[0, 1, 0], [1, 0, 1]]},
+            "too many types": {"matrix": np.zeros((9, 9)).tolist()},
+            "one type": {"matrix": [[0.5]]},
+            "nan": {"matrix": [[0, float("nan")], [1, 0]]},
+            "text": {"matrix": [["a", "b"], ["c", "d"]]},
+        }
+        for label, data in cases.items():
+            with self.subTest(label), self.assertRaises(ValueError):
+                Rules.from_json(data)
+
+    def test_out_of_range_values_are_clipped(self):
+        rules = Rules.from_json({"matrix": [[2, -3], [0.5, 0]]})
+        np.testing.assert_array_equal(rules.matrix, [[1, -1], [0.5, 0]])
+
+    def test_every_shipped_species_loads(self):
+        for path in sorted((Path(__file__).resolve().parent.parent / "species").glob("*.json")):
+            with self.subTest(path.name):
+                self.assertGreaterEqual(Rules.load(path).types, 2)
+
 if __name__ == "__main__":
     unittest.main()

@@ -46,7 +46,19 @@ class Rules:
 
     @classmethod
     def from_json(cls, data):
-        return cls(matrix=np.array(data["matrix"], float), radius=data.get("radius", .1),
+        """Build rules from a species file, refusing anything the GPU kernel can't run."""
+        try:
+            matrix = np.array(data["matrix"], float)
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError(f"species needs a numeric 'matrix': {error}") from None
+        if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1]:
+            raise ValueError(f"matrix must be square, got shape {matrix.shape}")
+        if not 2 <= len(matrix) <= MAX_TYPES:
+            raise ValueError(f"matrix must have 2 to {MAX_TYPES} types, got {len(matrix)}")
+        if not np.isfinite(matrix).all():
+            raise ValueError("matrix contains NaN or infinity")
+        matrix = np.clip(matrix, -1, 1)
+        return cls(matrix=matrix, radius=data.get("radius", .1),
                    beta=data.get("beta", .3), half_life=data.get("half_life", .04),
                    force=data.get("force", 10.0), name=data.get("name", ""),
                    score=data.get("score", 0.0), notes=data.get("notes", {}))

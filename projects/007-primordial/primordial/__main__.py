@@ -43,7 +43,13 @@ void main() { frag = texture(overlay, uv); }
 
 def load_gallery():
     files = sorted(SPECIES.glob("*.json")) + sorted(DISCOVERED.glob("*.json"))
-    return [Rules.load(path) for path in files]
+    species = []
+    for path in files:
+        try:
+            species.append(Rules.load(path))
+        except (OSError, ValueError) as error:          # one broken file shouldn't stop the app
+            print(f"skipping {path.name}: {error}")
+    return species
 
 
 def cell_color(value):
