@@ -145,6 +145,18 @@ The seed-1 federated runs were therefore a different experiment, not a repeat wi
 
 ---
 
+## 2026-11-05: reviewing round 1, planning round 2
+
+- Read back through the round-1 results to decide what a second round should test.
+- **Open points:**
+  - No run early-stopped, so every model may be under-trained. Test a longer budget (50 epochs) before drawing conclusions about architectures.
+  - A plain weekly profile beat every learned model at 60 minutes. Try giving the model that profile directly: deviation from the weekly profile as input, residual as target.
+  - Local-only training beat FedAvg, which points to personalised FL: FedAvg followed by a short per-district fine-tune.
+  - Comparisons have no uncertainty. Record per-day errors so paired bootstrap intervals over test days are possible.
+- **Constraint:** about a 3-hour compute window. If 3 seeds everywhere does not fit, order runs by priority and say which settings got fewer seeds.
+
+---
+
 ## 2026-11-06: follow-up analyses folded into the report
 
 - Three follow-up analyses (`analysis/`) are now in the report as §5.6:
