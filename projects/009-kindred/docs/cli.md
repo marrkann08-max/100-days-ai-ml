@@ -14,6 +14,7 @@ positional arguments:
   command
     init-db       create collections, validators, indexes and retention rules
     devices       list cameras, microphones and speakers
+    doctor        check packages, MongoDB, devices and the language model before a session
     enroll        add a person with their life story and consent
     withdraw      withdraw a person's consent (stops all further recording)
     build-avatar  build a digital-human rig and store it
@@ -46,6 +47,16 @@ usage: python -m kindred devices [-h]
 
 options:
   -h, --help  show this help message and exit
+```
+
+## doctor
+
+```text
+usage: python -m kindred doctor [-h] [--no-devices]
+
+options:
+  -h, --help    show this help message and exit
+  --no-devices  skip the camera and audio checks
 ```
 
 ## enroll

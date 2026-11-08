@@ -63,7 +63,8 @@ py -3.14 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 docker compose up -d                                   # MongoDB on localhost only
 .venv\Scripts\python -m kindred init-db
-.venv\Scripts\python -m unittest discover -s . -p "test_*.py" -t .   # 74 tests
+.venv\Scripts\python -m unittest discover -s . -p "test_*.py" -t .   # 81 tests
+.venv\Scripts\python -m kindred doctor                  # checks packages, MongoDB, camera, mic, speaker and the model
 ```
 
 **No hardware needed:**

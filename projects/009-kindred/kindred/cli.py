@@ -23,6 +23,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init-db", help="create collections, validators, indexes and retention rules")
     sub.add_parser("devices", help="list cameras, microphones and speakers")
+    doc = sub.add_parser("doctor", help="check packages, MongoDB, devices and the language model before a session")
+    doc.add_argument("--no-devices", action="store_true", help="skip the camera and audio checks")
 
     e = sub.add_parser("enroll", help="add a person with their life story and consent")
     e.add_argument("--name", required=True, help="pseudonym shown in reports, e.g. 'Resident B'")
@@ -129,6 +131,13 @@ def main(argv: list[str] | None = None) -> int:
         for d in list_all():
             print(f"{d.kind:<11} {d.index:>3}  {d.name}  ({d.detail})")
         return 0
+
+    if args.command == "doctor":
+        from kindred import doctor
+
+        text, code = doctor.report(doctor.run_all(settings, devices=not args.no_devices))
+        print(text)
+        return code
 
     if args.command == "docs":
         from kindred import docsgen
