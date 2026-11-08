@@ -1,0 +1,26 @@
+; Kindred avatar client for Godot 4.
+; Open this folder in Godot 4.3+ and press Play while `python -m kindred run`
+; or `python -m kindred serve-avatar` is running.
+
+config_version=5
+
+[application]
+
+config/name="Kindred Avatar"
+config/description="Renders the Kindred digital human streamed over WebSocket."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.3")
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+; The Compatibility renderer runs on older PCs and tablets, which is what a
+; care home is likely to have.
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2

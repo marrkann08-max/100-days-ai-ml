@@ -16,6 +16,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 006 | **Holo Window** | Webcam head tracking and off-axis projection turn a laptop screen into a 3D window; Depth Anything turns photos into scenes | [Setup & source](projects/006-holo-window) |
 | 007 | **Primordial** | GPU particle life where a genetic algorithm discovers life-like species on its own | [Setup & source](projects/007-primordial) |
 | 008 | **Federated Traffic Forecasting** | Graph + recurrent networks on METR-LA trained across districts with Flower: benchmarks, communication trade-offs, differential privacy, real deployment, paper | [Report & source](projects/008-fedtraffic) |
+| 009 | **Kindred** | A digital-human companion for people living with dementia: MediaPipe face tracking, Whisper, an LLM that follows dementia communication guidelines, a photo-to-glTF avatar driven live in Godot, and consent-aware MongoDB storage | [Setup & source](projects/009-kindred) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -41,12 +42,13 @@ projects/
 ├── 005-descent/                  evolving greed vs. sharing in a descending-feast tower
 ├── 006-holo-window/              head-tracked 3D window on a laptop screen
 ├── 007-primordial/               particle life with evolved species
-└── 008-fedtraffic/               federated spatio-temporal traffic forecasting (research project)
+├── 008-fedtraffic/               federated spatio-temporal traffic forecasting (research project)
+└── 009-kindred/                  digital-human conversation companion for dementia care
 ```
 
 ## Running a project
 
-Each project has its own dependencies and entry point. Open its folder and follow the setup instructions. Ki Forge, Opcode Canvas, Descent, Holo Window, Primordial and Federated Traffic Forecasting include dedicated READMEs and automated checks; the traffic navigator includes its Python source and experiment outputs.
+Each project has its own dependencies and entry point. Open its folder and follow the setup instructions. Ki Forge, Opcode Canvas, Descent, Holo Window, Primordial, Federated Traffic Forecasting and Kindred include dedicated READMEs and automated checks; the traffic navigator includes its Python source and experiment outputs.
 
 ## About the series
 

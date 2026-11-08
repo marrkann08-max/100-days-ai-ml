@@ -1,0 +1,13 @@
+# Local MongoDB for Kindred: `docker compose up -d`
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: kindred-mongo
+    ports:
+      - "127.0.0.1:27017:27017"   # local only: this database holds health information
+    volumes:
+      - kindred-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  kindred-data:

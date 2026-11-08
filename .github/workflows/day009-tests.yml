@@ -1,0 +1,43 @@
+name: day-009 tests
+
+on:
+  push:
+    paths: ["projects/009-kindred/**", ".github/workflows/day009-tests.yml"]
+  pull_request:
+    paths: ["projects/009-kindred/**", ".github/workflows/day009-tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/009-kindred
+    services:
+      mongo:
+        image: mongo:8.0
+        ports: ["27017:27017"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      # Runtime-only audio/speech packages (sounddevice, pyttsx3, faster-whisper) are not
+      # needed by the tests; MongoDB runs as a service so the storage tests are not skipped.
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy==2.5.5" "opencv-python-headless==5.0.0.93" "pymongo==4.20.0" \
+            "cryptography==50.0.2" "websockets==17.4" "matplotlib==3.11.2" "anthropic==2.8.0" "mediapipe==1.2.3"
+      - name: Unit and integration tests
+        env:
+          KINDRED_MONGO_URI: mongodb://localhost:27017
+        run: python -m unittest discover -s . -p "test_*.py" -t . -v
+      - name: Generated docs are current
+        run: |
+          python -m kindred docs
+          git diff --exit-code -- docs/

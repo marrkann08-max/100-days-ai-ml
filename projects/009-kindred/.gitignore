@@ -1,0 +1,6 @@
+# Downloaded models, generated output and secrets stay out of git.
+models/
+output/
+docs/api/
+.kindred.key
+*.part

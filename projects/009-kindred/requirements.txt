@@ -1,0 +1,19 @@
+# Core
+numpy==2.5.5
+opencv-python==5.0.0.93
+pymongo==4.20.0
+cryptography==50.0.2
+websockets==17.4
+matplotlib==3.11.2
+
+# Perception
+mediapipe==1.2.3
+faster-whisper==1.2.1
+sounddevice==0.5.6
+
+# Conversation and speech
+anthropic==2.8.0
+pyttsx3==2.99
+
+# Documentation
+pdoc==16.0.0
