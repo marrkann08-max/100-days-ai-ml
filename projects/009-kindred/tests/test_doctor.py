@@ -46,3 +46,27 @@ class DoctorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SessionListTests(unittest.TestCase):
+    def test_finished_and_unfinished_rows(self):
+        from datetime import datetime
+
+        from bson import ObjectId
+
+        from kindred.cli import session_header, session_row
+        from kindred.domain import Mode, Session, SessionSummary
+
+        done = Session(resident_id=ObjectId(), mode=Mode.COMPANION, started_at=datetime(2026, 11, 7, 14, 5), synthetic=True,
+                       summary=SessionSummary(duration_s=1260, resident_turns=34, mean_valence=0.215, distress_events=1))
+        done.id = ObjectId()
+        live = Session(resident_id=ObjectId(), mode=Mode.PUPPET, started_at=datetime(2026, 11, 7, 15, 0))
+        live.id = ObjectId()
+        row = session_row(done, "Resident B with a long name")
+        self.assertIn("2026-11-07 14:05", row)
+        self.assertIn("Resident B wit ", row)          # names are cut to fit the column
+        self.assertIn("21m", row)
+        self.assertIn("+0.21", row)
+        self.assertTrue(row.endswith("(demo)"))
+        self.assertIn("puppet", session_row(live, "C"))
+        self.assertEqual(len(session_header()), len(session_row(live, "C")))

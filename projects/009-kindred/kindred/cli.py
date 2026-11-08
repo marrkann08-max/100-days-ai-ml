@@ -71,6 +71,11 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--out", type=Path, default=OUTPUT)
     rep.add_argument("--llm-notes", action="store_true")
 
+    ss = sub.add_parser("sessions", help="list recent sessions with their length, turns and mood")
+    ss.add_argument("--limit", type=int, default=15)
+    ss.add_argument("--resident", help="only this resident's sessions (person id)")
+    ss.add_argument("--real-only", action="store_true", help="leave out synthetic demo sessions")
+
     al = sub.add_parser("alerts", help="list open caregiver alerts")
     al.add_argument("--ack", help="acknowledge an alert by id")
 
@@ -84,6 +89,22 @@ def build_parser() -> argparse.ArgumentParser:
     g = sub.add_parser("docs", help="regenerate docs/ from the code (data model, protocol, CLI)")
     g.add_argument("--api", action="store_true", help="also build the HTML API reference with pdoc")
     return p
+
+
+def session_header() -> str:
+    return f"{'id':<24}  {'started':<16}  {'resident':<14} {'mode':<9} {'length':>6} {'turns':>5} {'mood':>5} {'distress':>8}"
+
+
+def session_row(session, name: str) -> str:
+    """One line per session for the ``sessions`` command. Unfinished sessions show dashes."""
+    s = session.summary
+    flag = " (demo)" if session.synthetic else ""
+    started = f"{session.started_at:%Y-%m-%d %H:%M}"
+    if s is None:
+        stats = f"{'-':>6} {'-':>5} {'-':>5} {'-':>8}"
+    else:
+        stats = (f"{s.duration_s / 60:>5.0f}m {s.resident_turns:>5} {s.mean_valence:>+5.2f} {s.distress_events:>8}")
+    return f"{str(session.id):<24}  {started:<16}  {name[:14]:<14} {session.mode.value:<9} {stats}{flag}"
 
 
 def _store(settings: Settings):
@@ -197,6 +218,19 @@ def main(argv: list[str] | None = None) -> int:
         from kindred.reports import session_report
 
         print(session_report(store, ObjectId(args.session_id), args.out, use_llm=args.llm_notes))
+        return 0
+
+    if args.command == "sessions":
+        query = {}
+        if args.resident:
+            query["resident_id"] = ObjectId(args.resident)
+        if args.real_only:
+            query["synthetic"] = False
+        found = store.sessions.find(query, sort=[("started_at", -1)], limit=args.limit)
+        names = {p.id: p.display_name for p in store.persons.find({"_id": {"$in": [x.resident_id for x in found]}})}
+        print(session_header())
+        for session in found:
+            print(session_row(session, names.get(session.resident_id, "?")))
         return 0
 
     if args.command == "alerts":

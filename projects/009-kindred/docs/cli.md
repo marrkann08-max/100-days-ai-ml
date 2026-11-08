@@ -22,6 +22,7 @@ positional arguments:
     serve-avatar  stream an idle, blinking avatar to engine clients (engine development)
     demo          simulate weeks of sessions with synthetic data, then report
     report        write a caregiver report for a session
+    sessions      list recent sessions with their length, turns and mood
     alerts        list open caregiver alerts
     export        export a session's features as JSON for research (no transcripts by default)
     retention     delete media past its retention date
@@ -163,6 +164,18 @@ options:
   -h, --help   show this help message and exit
   --out OUT
   --llm-notes
+```
+
+## sessions
+
+```text
+usage: python -m kindred sessions [-h] [--limit LIMIT] [--resident RESIDENT] [--real-only]
+
+options:
+  -h, --help           show this help message and exit
+  --limit LIMIT
+  --resident RESIDENT  only this resident's sessions (person id)
+  --real-only          leave out synthetic demo sessions
 ```
 
 ## alerts

@@ -63,7 +63,7 @@ py -3.14 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 docker compose up -d                                   # MongoDB on localhost only
 .venv\Scripts\python -m kindred init-db
-.venv\Scripts\python -m unittest discover -s . -p "test_*.py" -t .   # 81 tests
+.venv\Scripts\python -m unittest discover -s . -p "test_*.py" -t .   # 82 tests
 .venv\Scripts\python -m kindred doctor                  # checks packages, MongoDB, camera, mic, speaker and the model
 ```
 
@@ -82,6 +82,7 @@ docker compose up -d                                   # MongoDB on localhost on
 .venv\Scripts\python -m kindred run --resident <id>                          # talk to the companion
 .venv\Scripts\python -m kindred run --resident <id> --no-mic --type          # type instead of speaking
 .venv\Scripts\python -m kindred run --resident <id> --mode puppet            # your face drives the avatar
+.venv\Scripts\python -m kindred sessions --real-only                         # recent sessions: length, turns, mood, distress
 .venv\Scripts\python -m kindred report <session id>
 ```
 
