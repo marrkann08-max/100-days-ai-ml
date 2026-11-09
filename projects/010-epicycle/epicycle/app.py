@@ -42,6 +42,7 @@ class App:
         self.count_i = max(0, min(len(COUNTS) - 1, i))
         self.chain = self.all_circles[:COUNTS[self.count_i]]
         self.err = fourier.error(self.path, self.chain)
+        self.energy = fourier.energy_kept(self.path, self.chain)
         self.trace = []
         self.t = 0.0
 
@@ -111,6 +112,7 @@ class App:
             "EPICYCLE",
             f"circles   {len(self.chain)} / {len(self.all_circles)}",
             f"error     {self.err:.1f} px",
+            f"energy    {self.energy * 100:.2f}%",
             f"speed     {self.speed:.1f}x",
             "",
             "drag      draw a closed shape",

@@ -23,6 +23,18 @@ class FourierTests(unittest.TestCase):
         self.assertEqual(errors, sorted(errors, reverse=True))
         self.assertLess(errors[3], 0.02 * 400)
 
+    def test_energy_kept_grows_to_one(self):
+        kept = [fourier.energy_kept(self.path, fourier.circles(self.path, keep=k)) for k in (1, 4, 16, 64, 256)]
+        self.assertEqual(kept, sorted(kept))
+        self.assertAlmostEqual(kept[-1], 1.0, places=9)
+        self.assertGreater(kept[2], 0.99)
+
+    def test_energy_matches_parseval(self):
+        z = self.path @ np.array([1.0, 1j])
+        c = np.fft.fft(z) / len(z)
+        expected = np.sum(np.abs(z - z.mean()) ** 2) / len(z)
+        self.assertAlmostEqual(np.sum(np.abs(c[1:]) ** 2), expected, places=6)
+
     def test_circles_sorted_biggest_first(self):
         radii = [c.radius for c in fourier.circles(self.path)]
         self.assertEqual(radii, sorted(radii, reverse=True))

@@ -52,6 +52,7 @@ The DFT is written out by hand rather than with `np.fft`, so the formula is visi
 
 - Corners are expensive. The cat needs about 20 circles to look right and 89 to get within a pixel, while the infinity sign is nearly perfect with 8.
 - The error always goes down as circles are added, because each circle is chosen independently of the others (the sine waves are orthogonal).
+- The panel also shows **energy kept**: the share of the shape's Σ|c_k|² held by the circles in use (Parseval's theorem says this equals the path's spread around its centre). The heart holds 98.6% with 4 circles and 99.75% with 8, yet the 4-circle drawing still looks clearly wrong: the last fraction of a percent is the dip and the point.
 - All 512 circles redraw the 512 points exactly. The test checks the error is below 1e-8.
 
 ## Tests

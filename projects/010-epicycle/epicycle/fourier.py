@@ -53,6 +53,18 @@ def circles(points, keep=None):
     return out if keep is None else out[:keep]
 
 
+def energy_kept(points, chain):
+    """Share of the path's energy carried by the chain (Parseval: energy = sum of |c_k|^2).
+
+    The constant term (k = 0) only says where the shape sits, so it is left out.
+    1.0 means the chain holds every wiggle of the path.
+    """
+    total = sum(c.radius ** 2 for c in circles(points) if c.freq != 0)
+    if total == 0:
+        return 1.0
+    return float(sum(c.radius ** 2 for c in chain if c.freq != 0) / total)
+
+
 def tips(chain, t):
     """Tip positions of each circle in the chain at time t in [0, 1)."""
     pos = 0j
