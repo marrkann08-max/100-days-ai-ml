@@ -34,6 +34,7 @@ After setup, Windows users can also double-click `run.cmd`. On macOS/Linux, use 
 | ← / → | Slower / faster |
 | Tab | Next built-in shape (heart, star, maple, cat, infinity, square) |
 | C | Show / hide the circles |
+| S | Save the current drawing as an SVG in `exports/` (opens in any browser or vector editor) |
 | Esc | Quit |
 
 ## How it works

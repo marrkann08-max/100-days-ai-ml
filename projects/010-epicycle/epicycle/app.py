@@ -81,11 +81,21 @@ class App:
                 self.speed = min(8.0, self.speed * 1.5)
             elif e.key == pygame.K_LEFT:
                 self.speed = max(0.1, self.speed / 1.5)
+            elif e.key == pygame.K_s:
+                self.save_svg()
             elif e.key == pygame.K_c:
                 self.show_circles = not self.show_circles
             elif e.key == pygame.K_TAB:
                 self.shape_i = (self.shape_i + 1) % len(self.shape_names)
                 self.load(SHAPES[self.shape_names[self.shape_i]](), scale=520)
+
+    def save_svg(self):
+        from pathlib import Path
+        out = Path("exports")
+        out.mkdir(exist_ok=True)
+        path = out / f"epicycle-{len(self.chain)}-circles-{len(list(out.glob('*.svg'))) + 1:03d}.svg"
+        path.write_text(fourier.to_svg(self.chain), encoding="utf-8")
+        self.saved = f"saved {path.as_posix()}"
 
     def render(self):
         s = self.screen
@@ -120,7 +130,10 @@ class App:
             "left/rt   slower / faster",
             "tab       next built-in shape",
             "c         show / hide circles",
+            "s         save the drawing as SVG",
         ]
+        if getattr(self, "saved", ""):
+            lines += ["", self.saved]
         for i, line in enumerate(lines):
             s.blit(self.font.render(line, True, INK if i == 0 else ARM), (24, 24 + 24 * i))
         pygame.display.flip()

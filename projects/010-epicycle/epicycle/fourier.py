@@ -88,3 +88,16 @@ def error(points, chain):
     """Mean distance between the path and the chain's drawing of it."""
     pts = np.asarray(points, dtype=float)
     return float(np.linalg.norm(reconstruct(chain, len(pts)) - pts, axis=1).mean())
+
+
+def to_svg(chain, n=600, size=800, stroke="#ffbe5a"):
+    """The chain's drawing as a standalone SVG document, scaled to fit a size x size canvas."""
+    pts = reconstruct(chain, n)
+    lo, hi = pts.min(axis=0), pts.max(axis=0)
+    span = float(max(hi - lo)) or 1.0
+    scale = 0.9 * size / span
+    pts = (pts - (lo + hi) / 2) * scale + size / 2
+    d = "M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y in pts) + " Z"
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">'
+            f'<rect width="100%" height="100%" fill="#0c0e16"/>'
+            f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="3" stroke-linejoin="round"/></svg>')

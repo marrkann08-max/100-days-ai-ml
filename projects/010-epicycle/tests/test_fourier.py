@@ -35,6 +35,17 @@ class FourierTests(unittest.TestCase):
         expected = np.sum(np.abs(z - z.mean()) ** 2) / len(z)
         self.assertAlmostEqual(np.sum(np.abs(c[1:]) ** 2), expected, places=6)
 
+    def test_svg_export_is_a_closed_path_inside_the_canvas(self):
+        import re
+        import xml.etree.ElementTree as ET
+        svg = fourier.to_svg(fourier.circles(self.path, keep=12), n=100, size=500)
+        root = ET.fromstring(svg)
+        d = root.find("{http://www.w3.org/2000/svg}path").get("d")
+        self.assertTrue(d.startswith("M ") and d.endswith(" Z"))
+        nums = [float(v) for v in re.findall(r"-?\d+\.\d+", d)]
+        self.assertEqual(len(nums), 200)
+        self.assertTrue(all(0 <= v <= 500 for v in nums))
+
     def test_circles_sorted_biggest_first(self):
         radii = [c.radius for c in fourier.circles(self.path)]
         self.assertEqual(radii, sorted(radii, reverse=True))
