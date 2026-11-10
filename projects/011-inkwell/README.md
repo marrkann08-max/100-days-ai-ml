@@ -93,6 +93,21 @@ Each built-in recipe was grown from one set of random drops, its F and k were hi
 
 Four of six land within about 5% of the truth. The two misses are informative. For **mitosis** the search found a *different* recipe that grows nearly the same scattered spots. Several (F, k) pairs give similar textures, so the texture alone can't always tell them apart. For **spots** it found a hexagonal hole pattern, the inverse of a spot grid, which the polarity check scores as close. A stricter judge would need to check polarity separately.
 
+## Pattern readout
+
+The panel counts separate patches of ink (cells above 0.2, joined up/down/left/right, wrapping round the edges) and the share of the dish they cover. After 5,000 steps from the same six drops on a 128 × 128 dish:
+
+| Recipe | Patches | Ink coverage |
+| :--- | ---: | ---: |
+| coral | 3 | 52% |
+| mitosis | 70 | 17% |
+| maze | 5 | 43% |
+| holes | 1 | 72% |
+| spots | 103 | 22% |
+| worms | 7 | 37% |
+
+Two numbers are enough to tell the families apart: spot recipes make many small patches, while maze, coral and holes make a few large connected ones.
+
 ## Tests
 
 ```powershell

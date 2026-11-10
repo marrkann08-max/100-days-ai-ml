@@ -100,6 +100,28 @@ def grow_many(feeds, kills, size=96, steps=3000, seed=0, drops=14):
     return np.clip(v, 0, 1)
 
 
+def blobs(v, threshold=0.2):
+    """Count separate patches of ink. Neighbours are up/down/left/right, and the edges wrap,
+    so a spot cut in half by the border still counts once. Returns (count, share of cells inked)."""
+    ink = np.asarray(v) > threshold
+    h, w = ink.shape
+    label = np.full(ink.shape, -1, dtype=int)
+    count = 0
+    for y0, x0 in zip(*np.nonzero(ink)):
+        if label[y0, x0] >= 0:
+            continue
+        stack = [(y0, x0)]
+        label[y0, x0] = count
+        while stack:
+            y, x = stack.pop()
+            for ny, nx in ((y - 1) % h, x), ((y + 1) % h, x), (y, (x - 1) % w), (y, (x + 1) % w):
+                if ink[ny, nx] and label[ny, nx] < 0:
+                    label[ny, nx] = count
+                    stack.append((ny, nx))
+        count += 1
+    return count, float(ink.mean())
+
+
 # Ink palettes: V concentration (0..~0.5) mapped through a few colour stops.
 PALETTES = {
     "ink": [(0.0, (245, 240, 228)), (0.15, (200, 190, 175)), (0.3, (40, 50, 90)), (0.5, (10, 12, 30))],

@@ -4,7 +4,7 @@ import threading
 import numpy as np
 import pygame
 
-from .chemistry import PALETTES, RECIPES, Dish, Recipe, colourise
+from .chemistry import PALETTES, RECIPES, Dish, Recipe, blobs, colourise
 from .search import find_recipe, load_image
 
 GRID, SCALE, PANEL = 256, 3, 320
@@ -120,6 +120,15 @@ class App:
         Image.fromarray(np.tile(rgb, (2, 2, 1))).save(out / f"{name}-tile.png")
         self.search_log = ["saved to exports/", name[:34]]
 
+    def readout(self):
+        """Ink coverage and patch count, refreshed twice a second (counting every frame is slow)."""
+        now = pygame.time.get_ticks()
+        if now - getattr(self, "_read_at", -10_000) > 500:
+            self._read_at = now
+            n, cover = blobs(self.dish.v)
+            self._read = f"ink     {cover * 100:4.1f}%  {n} patches"
+        return self._read
+
     def render(self):
         rgb = colourise(self.dish.v, self.palettes[self.palette_i])
         surf = pygame.surfarray.make_surface(rgb.swapaxes(0, 1))
@@ -128,7 +137,7 @@ class App:
         pygame.draw.rect(self.screen, (16, 16, 22), (x0, 0, PANEL, GRID * SCALE))
         r = self.dish.recipe
         lines = ["INKWELL", "", f"recipe  {r.name}", f"  feed {r.feed:.4f}  kill {r.kill:.4f}",
-                 f"palette {self.palettes[self.palette_i]}", f"speed   {self.speed} steps/frame",
+                 f"palette {self.palettes[self.palette_i]}", f"speed   {self.speed} steps/frame", self.readout(),
                  "paused" if self.paused else "", "",
                  "left drag   paint ink", "right drag  erase", "1-6         recipe", "p           palette",
                  "r           random drops", "c           clear dish", "up/down     speed",

@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from inkwell.chemistry import RECIPES, Dish, colourise, grow_many, laplacian
+from inkwell.chemistry import RECIPES, Dish, blobs, colourise, grow_many, laplacian
 
 
 class ChemistryTests(unittest.TestCase):
@@ -16,6 +16,33 @@ class ChemistryTests(unittest.TestCase):
         self.assertEqual(lap[2, 2], -4)
         self.assertEqual(lap[1, 2] + lap[3, 2] + lap[2, 1] + lap[2, 3], 4)
         self.assertAlmostEqual(lap.sum(), 0)
+
+    def test_blobs_counts_separate_patches(self):
+        v = np.zeros((20, 20))
+        v[2:5, 2:5] = 0.4
+        v[10:12, 10:15] = 0.4
+        v[15, 3] = 0.4
+        self.assertEqual(blobs(v), (3, (9 + 10 + 1) / 400))
+
+    def test_blob_cut_by_the_edge_counts_once(self):
+        v = np.zeros((20, 20))
+        v[5:8, 0:2] = 0.4
+        v[5:8, 18:20] = 0.4       # the same spot, wrapped round the left/right edge
+        v[0, 9], v[19, 9] = 0.4, 0.4   # and one wrapped round top/bottom
+        self.assertEqual(blobs(v)[0], 2)
+
+    def test_spots_and_holes_read_differently(self):
+        def grow(recipe):
+            d = Dish(128, recipe, seed=0)
+            rng = np.random.default_rng(1)
+            for _ in range(6):
+                d.drop(*rng.integers(0, 128, 2), radius=5)
+            d.step(5000)
+            return blobs(d.v)
+        mitosis, holes = grow(RECIPES[1]), grow(RECIPES[3])
+        self.assertGreater(mitosis[0], 30)        # many separate cells
+        self.assertEqual(holes[0], 1)             # one connected sheet
+        self.assertGreater(holes[1], 3 * mitosis[1])
 
     def test_empty_dish_stays_empty(self):
         d = Dish(32)
