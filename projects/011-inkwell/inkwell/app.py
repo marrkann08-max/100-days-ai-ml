@@ -105,7 +105,20 @@ class App:
         elif e.key == pygame.K_DOWN:
             self.speed = max(1, self.speed - 4)
         elif e.key == pygame.K_s:
-            pygame.image.save(self.screen.subsurface((0, 0, GRID * SCALE, GRID * SCALE)), "inkwell.png")
+            self.save()
+
+    def save(self):
+        """Save the dish twice: as it is, and tiled 2 x 2 (the edges wrap, so the tiles join seamlessly)."""
+        from pathlib import Path
+        from PIL import Image
+        out = Path("exports")
+        out.mkdir(exist_ok=True)
+        n = len(list(out.glob("inkwell-*-tile.png"))) + 1
+        rgb = colourise(self.dish.v, self.palettes[self.palette_i])
+        name = f"inkwell-{n:03d}-{self.dish.recipe.name.replace(' ', '-')}"
+        Image.fromarray(rgb).resize((GRID * SCALE, GRID * SCALE), Image.NEAREST).save(out / f"{name}.png")
+        Image.fromarray(np.tile(rgb, (2, 2, 1))).save(out / f"{name}-tile.png")
+        self.search_log = ["saved to exports/", name[:34]]
 
     def render(self):
         rgb = colourise(self.dish.v, self.palettes[self.palette_i])

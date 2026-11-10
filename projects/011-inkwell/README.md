@@ -38,7 +38,7 @@ After setup, Windows users can also double-click `run.cmd`. To match a texture f
 | R / C | Random drops / clear the dish |
 | ↑ / ↓ | More / fewer steps per frame |
 | Space | Pause |
-| S | Save the dish as `inkwell.png` |
+| S | Save the dish to `exports/`, plus a 2 × 2 tiled copy: the dish wraps at its edges, so every pattern tiles seamlessly as a wallpaper or texture |
 
 ## How it works
 
