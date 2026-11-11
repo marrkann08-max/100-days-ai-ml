@@ -70,6 +70,20 @@ Error is the mean squared difference from the target picture (`python make_figur
 
 **A hole heals almost perfectly within 50 steps.** That's the kind of damage it practised in training. **Losing half the flower** is harder: the missing side regrows, but uneven, and the shape drifts slowly over hundreds of steps. It was trained on holes up to 6 cells across, never on losing half its body, and with short training (1,500 iterations, vs. 8,000 in the paper) it hasn't learned a fully stable shape. Longer training and bigger damage during training are the obvious next steps.
 
+### How big a wound can it heal?
+
+`damage_sweep.py` grows the flower, cuts a hole of radius *r* at its centre, gives it 150 steps, and repeats each size over 8 runs ([full table](results/damage_sweep.md)):
+
+| Hole radius (grid is 32) | Error after the cut | Error after healing | Runs healed |
+| ---: | ---: | ---: | ---: |
+| 0 (no cut) | 0.0040 | 0.0044 | 8/8 |
+| 4 | 0.0291 | 0.0055 | 8/8 |
+| 6 | 0.0517 | 0.0113 | 3/8 |
+| 8 | 0.0754 | 0.0420 | 0/8 |
+| 12 | 0.1042 | 0.1041 | 0/8 |
+
+Small wounds heal completely. Around radius 6 healing becomes a coin flip, and past 8 the survivors regrow something flower-ish but wrong. At 12 the hole takes every live cell, and with nothing alive there is nothing left to regrow from: the "alive" rule means life only spreads from life.
+
 ## Tests
 
 ```powershell
