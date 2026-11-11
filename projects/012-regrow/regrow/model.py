@@ -9,6 +9,7 @@ Each step, every cell:
   4. dies if no cell nearby has alpha above 0.1.
 Only the network weights are learned. Nothing tells a cell where it is.
 """
+import numpy as np
 import torch
 import torch.nn.functional as F
 
@@ -65,6 +66,20 @@ def to_image(x):
     a = rgba(x)[0].permute(1, 2, 0).detach().cpu().numpy()
     rgb = 1.0 - a[..., 3:4] + a[..., :3]            # premultiplied colour over white
     return (rgb.clip(0, 1) * 255).astype("uint8")
+
+
+def hidden_image(x, channel):
+    """(H, W, 3) uint8 heat map of hidden channel 0..7 (state channel 4 + channel), dead cells black.
+
+    Blue is negative, orange is positive, scaled by the largest magnitude on screen.
+    """
+    h = x[0, 4 + channel].detach().cpu().numpy()
+    alive = (x[0, 3].detach().cpu().numpy() > 0.1)[..., None]
+    m = float(abs(h).max()) or 1.0
+    t = (h / m)[..., None]
+    pos = np.array([255, 150, 60]) * t.clip(0, 1)
+    neg = np.array([70, 140, 255]) * (-t).clip(0, 1)
+    return ((pos + neg + 18) * alive).clip(0, 255).astype("uint8")
 
 
 def damage_circle(x, cx, cy, radius):

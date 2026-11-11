@@ -35,6 +35,7 @@ A trained flower (`models/flower.pt`, 16 KB) is included. After setup, Windows u
 | [ / ] | Brush size |
 | ↑ / ↓ | Faster / slower |
 | Space | Pause |
+| V | Cycle through the 8 hidden channels: the private signals cells pass to their neighbours (orange positive, blue negative) |
 
 ## How it works
 
@@ -69,6 +70,10 @@ Error is the mean squared difference from the target picture (`python make_figur
 | long after (1000) | 0.0253 |
 
 **A hole heals almost perfectly within 50 steps.** That's the kind of damage it practised in training. **Losing half the flower** is harder: the missing side regrows, but uneven, and the shape drifts slowly over hundreds of steps. It was trained on holes up to 6 cells across, never on losing half its body, and with short training (1,500 iterations, vs. 8,000 in the paper) it hasn't learned a fully stable shape. Longer training and bigger damage during training are the obvious next steps.
+
+### What the hidden channels look like
+
+Press **V** while it grows. Nobody told the network what to put in its 8 hidden channels, but in the trained flower several of them settle into position signals: smooth gradients that peak where the stem meets the flower, rings that trace the edge of the petals, and a separate signal along the stem and leaf. These are how a cell that only sees its 8 neighbours "knows" whether it should be a yellow centre or a pink petal. Cut a hole and you can watch the gradients flow back in before the colour does.
 
 ### How big a wound can it heal?
 

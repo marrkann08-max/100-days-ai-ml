@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from regrow.model import CHANNELS, CellularAutomaton, damage_circle, seed, to_image
+from regrow.model import CHANNELS, CellularAutomaton, damage_circle, hidden_image, seed, to_image
 from regrow.targets import SIZE, TARGETS
 from regrow.train import loss_per_item, train
 
@@ -16,6 +16,15 @@ class ModelTests(unittest.TestCase):
         ca = CellularAutomaton()
         x = seed(2, SIZE)
         self.assertTrue(torch.equal(ca(x, 10), x))       # last layer starts at zero
+
+    def test_hidden_view_is_black_where_cells_are_dead(self):
+        x = seed(1, SIZE)
+        x[0, 5, SIZE // 2, SIZE // 2] = -0.5          # hidden channel 1 negative at the seed
+        img = hidden_image(x, 1)
+        self.assertEqual(img.shape, (SIZE, SIZE, 3))
+        self.assertEqual(int(img.sum()) - int(img[SIZE // 2, SIZE // 2].sum()), 0)
+        r, g, b = img[SIZE // 2, SIZE // 2]
+        self.assertGreater(b, r)                       # negative shows blue
 
     def test_seed_is_one_live_cell(self):
         x = seed(1, SIZE)
