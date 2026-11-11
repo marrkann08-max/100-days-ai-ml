@@ -19,6 +19,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 009 | **Kindred** | A digital-human companion for people living with dementia: MediaPipe face tracking, Whisper, an LLM that follows dementia communication guidelines, a photo-to-glTF avatar driven live in Godot, and consent-aware MongoDB storage | [Setup & source](projects/009-kindred) |
 | 010 | **Epicycle** | Draw any shape and a chain of spinning Fourier circles redraws it; a hand-written DFT shows how corners cost circles | [Setup & source](projects/010-epicycle) |
 | 011 | **Inkwell** | Paint reaction–diffusion chemistry into a dish, then drop in a texture photo: an evolution strategy and a random-weight CNN texture judge find the chemistry that grows it | [Setup & source](projects/011-inkwell) |
+| 012 | **Regrow** | Neural cellular automata in PyTorch: one tiny network in every cell learns to grow a flower from a single cell and heal it when you cut it | [Setup & source](projects/012-regrow) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -47,7 +48,8 @@ projects/
 ├── 008-fedtraffic/               federated spatio-temporal traffic forecasting (research project)
 ├── 009-kindred/                  digital-human conversation companion for dementia care
 ├── 010-epicycle/                 Fourier circles that redraw any shape
-└── 011-inkwell/                   reaction-diffusion painter with texture-matching search
+├── 011-inkwell/                   reaction-diffusion painter with texture-matching search
+└── 012-regrow/                    neural cellular automata that grow and heal
 ```
 
 ## Running a project

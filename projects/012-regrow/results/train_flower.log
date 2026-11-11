@@ -1,0 +1,17 @@
+iter     0  loss 0.10395       0s
+iter   100  loss 0.05608      41s
+iter   200  loss 0.04186      83s
+iter   300  loss 0.02546     123s
+iter   400  loss 0.02314     168s
+iter   500  loss 0.02041     205s
+iter   600  loss 0.01601     245s
+iter   700  loss 0.01262     283s
+iter   800  loss 0.01255     323s
+iter   900  loss 0.01067     363s
+iter  1000  loss 0.00583     407s
+iter  1100  loss 0.00807     451s
+iter  1200  loss 0.00595     497s
+iter  1300  loss 0.00661     538s
+iter  1400  loss 0.00584     583s
+iter  1499  loss 0.00614     627s
+saved C:\Users\marrk\Downloads\100 days ai-ml\projects\012-regrow\models\flower.pt
