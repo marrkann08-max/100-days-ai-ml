@@ -22,6 +22,7 @@ python -m venv .venv
 | --- | --- |
 | `demo [--snr 5] [--seconds 3]` | Plays a noisy clip from a random song through your speakers, then names it and says where it starts |
 | `export` | Writes all 16 songs to `songs/` as WAV files |
+| `identify FILE.wav ...` | Names the song in one or more WAV files: any sample rate, mono or stereo. Record a clip on your phone, save it as WAV, and drop it in. |
 | `listen` | Records from the microphone every 4 s and names whatever is playing. Play a song from `songs/` on your phone next to the laptop. |
 | `benchmark` | Accuracy vs. noise and clip length, written to `results/` |
 | `robustness` | Accuracy after echo, a phone speaker, clipping and speed changes, written to `results/robustness.md` |

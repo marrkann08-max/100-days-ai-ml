@@ -4,6 +4,7 @@
     python -m earmark listen          play songs from your phone/speaker; it listens on the mic
     python -m earmark benchmark       accuracy vs. noise level -> results/
     python -m earmark robustness      accuracy after echo, a phone speaker, clipping, speed changes -> results/
+    python -m earmark identify F.wav  name the song in a WAV file (any sample rate, mono or stereo)
     python -m earmark export          write the songs as WAV files to songs/ (to play from another device)
 """
 import argparse
@@ -60,6 +61,36 @@ def listen(args):
             print(f"  {m.title}  at {m.offset_s:.1f}s  ({m.votes} hashes, {m.confidence:.1f}x runner-up)")
 
 
+def read_wav(path):
+    """Mono float32 at the library's sample rate, from a 8/16/32-bit PCM WAV file."""
+    from scipy.signal import resample_poly
+    with wave.open(str(path), "rb") as w:
+        rate, width, chans = w.getframerate(), w.getsampwidth(), w.getnchannels()
+        raw = w.readframes(w.getnframes())
+    if width == 1:
+        audio = (np.frombuffer(raw, np.uint8).astype(np.float32) - 128) / 128
+    elif width in (2, 4):
+        dtype = "<i2" if width == 2 else "<i4"
+        audio = np.frombuffer(raw, dtype).astype(np.float32) / float(2 ** (8 * width - 1))
+    else:
+        raise SystemExit(f"{path}: {8 * width}-bit WAV is not supported; save it as 16-bit")
+    audio = audio.reshape(-1, chans).mean(axis=1)
+    if rate != RATE:
+        g = np.gcd(rate, RATE)
+        audio = resample_poly(audio, RATE // g, rate // g).astype(np.float32)
+    return audio
+
+
+def identify(args):
+    _, db = build()
+    for path in args.files:
+        m = db.identify(read_wav(path))
+        if m is None or m.votes < 8 or m.confidence < 2:
+            print(f"{path}: no confident match")
+        else:
+            print(f"{path}: {m.title} at {m.offset_s:.1f}s ({m.votes} hashes, {m.confidence:.1f}x runner-up)")
+
+
 def export(_):
     out = ROOT / "songs"
     out.mkdir(exist_ok=True)
@@ -93,11 +124,13 @@ def main():
     li.add_argument("--seconds", type=int, default=4)
     b = sub.add_parser("benchmark")
     b.add_argument("--clips", type=int, default=64)
+    i = sub.add_parser("identify")
+    i.add_argument("files", nargs="+")
     r = sub.add_parser("robustness")
     r.add_argument("--clips", type=int, default=64)
     sub.add_parser("export")
     args = ap.parse_args()
-    {"demo": demo, "listen": listen, "benchmark": benchmark, "robustness": robustness, "export": export}[args.cmd](args)
+    {"demo": demo, "listen": listen, "benchmark": benchmark, "robustness": robustness, "identify": identify, "export": export}[args.cmd](args)
 
 
 main()
