@@ -46,6 +46,34 @@ def run_benchmark(out: Path, clips=64, seed=0):
     return table
 
 
+def run_robustness(out: Path, clips=64, secs=3, seed=1):
+    """Accuracy on 3-second clips after each distortion (no added noise)."""
+    from .distort import DISTORTIONS
+    out.mkdir(exist_ok=True)
+    lib = library()
+    db = Database()
+    for title, audio in lib.items():
+        db.add(title, audio)
+    titles = list(lib)
+    rows = []
+    for name, fn in DISTORTIONS.items():
+        rng = np.random.default_rng(seed)
+        ok = 0
+        for i in range(clips):
+            title = titles[i % len(titles)]
+            song = lib[title]
+            start = int(rng.integers(0, len(song) - secs * RATE))
+            m = db.identify(fn(song[start:start + secs * RATE]))
+            ok += m is not None and m.title == title
+        rows.append((name, ok / clips))
+        print(f"{name:<16} {ok / clips:4.0%}")
+    (out / "robustness.md").write_text(
+        f"Correct song from a {secs}-second clip after each distortion, {clips} clips each.\n\n"
+        "| Distortion | Accuracy |\n| --- | ---: |\n" + "".join(f"| {n} | {a:.0%} |\n" for n, a in rows),
+        encoding="utf-8")
+    return dict(rows)
+
+
 def figure(lib, db, path):
     title = "Night Bus 42"
     song = lib[title]

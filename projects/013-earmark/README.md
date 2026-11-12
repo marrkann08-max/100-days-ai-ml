@@ -24,6 +24,7 @@ python -m venv .venv
 | `export` | Writes all 16 songs to `songs/` as WAV files |
 | `listen` | Records from the microphone every 4 s and names whatever is playing. Play a song from `songs/` on your phone next to the laptop. |
 | `benchmark` | Accuracy vs. noise and clip length, written to `results/` |
+| `robustness` | Accuracy after echo, a phone speaker, clipping and speed changes, written to `results/robustness.md` |
 
 After setup, `run.cmd` runs the demo.
 
@@ -48,6 +49,22 @@ Correct song **and** correct position (within 0.1 s), 64 random clips per cell (
 | 5 s | 100% | 100% | 98% | 86% | 59% | 20% |
 
 At 0 dB the noise is as loud as the music, and 3 seconds are still right three times out of four. Longer clips help a lot, because every extra second adds more votes at the true offset while wrong songs stay flat.
+
+### What breaks it
+
+Noise is not the only thing between a speaker and a microphone. `python -m earmark robustness` runs 3-second clips through each kind of damage with no added noise:
+
+| Distortion | Accuracy |
+| --- | ---: |
+| none | 100% |
+| 30 dB quieter | 100% |
+| phone speaker (300 Hz–3.4 kHz only) | 100% |
+| echo (3 bounces, 120 ms apart) | 100% |
+| turned up until it clips | 100% |
+| played 1% faster | 92% |
+| played 3% faster | **19%** |
+
+Volume, filtering, echo and clipping all leave the loudest peaks where they were, so the hashes survive. Speed is the weak spot: 3% faster moves every peak up a few frequency bins and squeezes every time gap, so the exact `(f1, f2, Δt)` hashes stop matching. That is why a DJ's pitch-shifted mix can fool simple fingerprinting.
 
 ## What I learned
 

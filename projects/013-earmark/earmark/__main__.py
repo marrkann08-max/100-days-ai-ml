@@ -3,6 +3,7 @@
     python -m earmark demo            play a noisy clip from a random song and name it
     python -m earmark listen          play songs from your phone/speaker; it listens on the mic
     python -m earmark benchmark       accuracy vs. noise level -> results/
+    python -m earmark robustness      accuracy after echo, a phone speaker, clipping, speed changes -> results/
     python -m earmark export          write the songs as WAV files to songs/ (to play from another device)
 """
 import argparse
@@ -77,6 +78,11 @@ def benchmark(args):
     run_benchmark(ROOT / "results", clips=args.clips)
 
 
+def robustness(args):
+    from .report import run_robustness
+    run_robustness(ROOT / "results", clips=args.clips)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="earmark")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -87,9 +93,11 @@ def main():
     li.add_argument("--seconds", type=int, default=4)
     b = sub.add_parser("benchmark")
     b.add_argument("--clips", type=int, default=64)
+    r = sub.add_parser("robustness")
+    r.add_argument("--clips", type=int, default=64)
     sub.add_parser("export")
     args = ap.parse_args()
-    {"demo": demo, "listen": listen, "benchmark": benchmark, "export": export}[args.cmd](args)
+    {"demo": demo, "listen": listen, "benchmark": benchmark, "robustness": robustness, "export": export}[args.cmd](args)
 
 
 main()
