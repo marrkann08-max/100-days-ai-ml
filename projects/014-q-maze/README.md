@@ -31,6 +31,7 @@ After setup, Windows users can also double-click `run.cmd`.
 | Space | Pause |
 | N | New maze |
 | R | Forget everything (reset the Q-table) |
+| M | Switch between Q-learning and SARSA (starts learning again) |
 | E | Explore again (set epsilon to 0.5) |
 | A / V | Show / hide arrows and values |
 | Click / right-click | Add or remove a wall / lava |
@@ -60,6 +61,7 @@ Mazes are carved with a randomised depth-first search, then about 8% of the inne
 
 ## What I learned
 
+- The panel shows the episode where the agent's greedy route first became a shortest path. On the default maze Q-learning gets there at episode 85; SARSA, at its gentler learning rate, needs 268.
 - The value map is the most useful view. Without it, Q-learning looks like random wandering until it suddenly works. With it, you can see the knowledge spreading backwards from the exit.
 - The wall penalty matters. With only the step penalty, the agent wastes many early moves walking into walls, because they cost the same as moving.
 - Changing the maze after it has converged shows the weakness of a pure table: ε is already tiny, so it barely explores. That's why changing a cell bumps ε back up.

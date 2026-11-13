@@ -40,12 +40,18 @@ class App:
 
     SPEEDS = [1, 5, 25, 100, 400, 2000]
 
+    def fresh_agent(self):
+        method = getattr(self, "method", "q")
+        self.agent = Agent(self.grid, self.start, self.goal, seed=self.seed, method=method,
+                           alpha=0.5 if method == "q" else 0.1)      # SARSA needs a gentler rate (see README)
+        self.optimal_at = None
+
     def new_maze(self, seed=None):
         if seed is not None:
             self.seed = seed
         self.grid, self.start, self.goal = generate(15, 21, seed=self.seed)
         self.best = len(shortest_path(self.grid, self.start, self.goal)) - 1
-        self.agent = Agent(self.grid, self.start, self.goal, seed=self.seed)
+        self.fresh_agent()
         h, w = self.grid.shape
         self.screen = pygame.display.set_mode((w * CELL + PANEL, max(h * CELL, 560)))
 
@@ -83,7 +89,10 @@ class App:
         elif e.key == pygame.K_n:
             self.new_maze(self.seed + 1)
         elif e.key == pygame.K_r:
-            self.agent = Agent(self.grid, self.start, self.goal, seed=self.seed)
+            self.fresh_agent()
+        elif e.key == pygame.K_m:
+            self.method = "sarsa" if getattr(self, "method", "q") == "q" else "q"
+            self.fresh_agent()
         elif e.key == pygame.K_a:
             self.show_arrows = not self.show_arrows
         elif e.key == pygame.K_v:
@@ -131,8 +140,13 @@ class App:
         last = a.history[-1] if a.history else 0
         greedy = a.greedy_path()
         solved = greedy[-1] == self.goal
+        if solved and len(greedy) - 1 == self.best and self.optimal_at is None:
+            self.optimal_at = a.episode
+        elif not (solved and len(greedy) - 1 == self.best):
+            self.optimal_at = None                        # lost it again (e.g. after a maze edit)
         lines = [
             ("Q-MAZE", (255, 200, 120)),
+            (f"learning    {'Q-learning' if a.method == 'q' else 'SARSA'} (alpha {a.alpha})", None),
             ("", None),
             (f"episode     {a.episode}", None),
             (f"epsilon     {a.epsilon:.2f}", None),
@@ -140,10 +154,12 @@ class App:
             (f"last run    {last} steps", None),
             (f"best known  {len(greedy) - 1 if solved else '-'} steps", (120, 255, 140) if solved else None),
             (f"shortest    {self.best} steps", None),
+            (f"optimal at  {'episode ' + str(self.optimal_at) if self.optimal_at is not None else '-'}",
+             (120, 255, 140) if self.optimal_at is not None else None),
             (f"last 50     {recent.count('goal')} goal / {recent.count('lava')} lava", None),
             ("", None),
             ("up/down  speed", None), ("space    pause", None), ("n        new maze", None),
-            ("r        forget everything", None), ("e        explore again", None),
+            ("r        forget everything", None), ("m        Q-learning / SARSA", None), ("e        explore again", None),
             ("a / v    arrows / values", None), ("click    add/remove wall", None),
             ("r-click  add/remove lava", None),
         ]
