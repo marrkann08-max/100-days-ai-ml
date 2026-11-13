@@ -64,6 +64,20 @@ Mazes are carved with a randomised depth-first search, then about 8% of the inne
 - The wall penalty matters. With only the step penalty, the agent wastes many early moves walking into walls, because they cost the same as moving.
 - Changing the maze after it has converged shows the weakness of a pure table: ε is already tiny, so it barely explores. That's why changing a cell bumps ε back up.
 
+## Q-learning vs. SARSA
+
+The agent can also learn with **SARSA** (`Agent(..., method="sarsa")`), which updates towards the action it will *actually* take next instead of the best one. In the textbook cliff-walk this makes SARSA take a safer route away from the edge, because it accounts for its own random moves. `compare.py` tests whether that happens in these mazes: 20 mazes, 1,500 episodes each, ε fixed at 0.1 ([full table](results/q_vs_sarsa.md)).
+
+| Method | Learning rate | Lava deaths | Route cells next to lava | Exit reached (last 300) | Timed out |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Q-learning | 0.1 | 9.0% | 2.4 | 93.4% | 0.0% |
+| SARSA | 0.1 | 8.7% | 2.2 | 93.0% | 0.2% |
+| Q-learning | 0.5 | 7.4% | 2.2 | 93.6% | 0.0% |
+| SARSA | 0.5 | 9.5% | 1.8 | **60.5%** | **31.4%** |
+
+- **In a maze, there is rarely a safer route to take.** Corridors are one cell wide, so both methods end up on the same shortest path (1.00× the BFS length). SARSA's route passes slightly fewer lava cells, but it doesn't die less.
+- **SARSA needs a smaller learning rate.** Its target depends on a random next action, so it is noisier. At α = 0.5, lava next to a corridor makes the corridor look terrible some of the time, and the agent learns to avoid it and wander until the episode times out. At α = 0.1 the noise averages out and it matches Q-learning.
+
 ## Tests
 
 ```powershell

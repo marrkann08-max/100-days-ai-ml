@@ -65,5 +65,28 @@ class AgentTests(unittest.TestCase):
         self.assertGreater(GOAL_REWARD, 0)
 
 
+
+class SarsaTests(unittest.TestCase):
+    def test_sarsa_target_uses_the_action_taken_not_the_best(self):
+        grid, start, goal = generate(rows=7, cols=7, lava=0, seed=0)
+        q, sarsa = Agent(grid, start, goal, method="q"), Agent(grid, start, goal, method="sarsa")
+        for a in (q, sarsa):
+            a.q[:] = 0
+            a.q[(1, 2)] = [0, 10, 0, -10]          # next state: best action worth 10, another worth -10
+            a.learn((1, 1), 1, -1, (1, 2), False, a2=3)
+        self.assertAlmostEqual(q.q[(1, 1)][1], 0.5 * (-1 + 0.95 * 10))
+        self.assertAlmostEqual(sarsa.q[(1, 1)][1], 0.5 * (-1 + 0.95 * -10))
+
+    def test_sarsa_solves_a_maze(self):
+        grid, start, goal = generate(rows=9, cols=11, lava=3, seed=2)
+        a = Agent(grid, start, goal, alpha=0.2, seed=0, method="sarsa")
+        a.run_episodes(400)
+        self.assertEqual(a.greedy_path()[-1], goal)
+
+    def test_unknown_method_is_rejected(self):
+        grid, start, goal = generate(rows=7, cols=7, lava=0, seed=0)
+        with self.assertRaises(ValueError):
+            Agent(grid, start, goal, method="dqn")
+
 if __name__ == "__main__":
     unittest.main()
