@@ -58,7 +58,21 @@ Each population was evolved for 25 generations, and its champion then raced on 2
 | 1 track | 5% | 0.03 |
 | 3 tracks | 45% | 1.26 |
 
-Trained on a single track, the champion memorises it. It's perfect there and crashes almost immediately anywhere else. Training on three different tracks forces it to learn something closer to "stay between the edges", and it finishes nearly half of the new tracks. That's overfitting in a form you can watch.
+Trained on a single track for 25 generations, the champion is good there and crashes almost immediately anywhere else (but see the equal-budget control below). Training on three different tracks forces it to learn something closer to "stay between the edges", and it finishes nearly half of the new tracks. That's overfitting in a form you can watch.
+
+### Is it the variety, or just more practice?
+
+`curriculum.py` extends the comparison to 1, 2, 3 and 5 training tracks, and adds a control: one track, trained 5× longer, so it runs as many races as the 5-track population ([table](results/training_tracks.md)):
+
+| Training | Unseen tracks finished | Median laps (of 2) | Races while training |
+| --- | ---: | ---: | ---: |
+| 1 track | 5% | 0.03 | 25 |
+| 2 tracks | 30% | 0.65 | 50 |
+| 3 tracks | 45% | 1.26 | 75 |
+| 5 tracks | **70%** | 2.00 | 125 |
+| 1 track, 5× longer | **65%** | 2.00 | 125 |
+
+This changed my mind. More tracks help, but most of the gain above is simply **more training**: the single-track driver catches up almost completely when it gets the same number of races. After 25 generations it hadn't memorised its track yet, it was just under-trained. Variety adds about 5 points on top. The honest comparison is at equal budget, which the original 1-vs-3 table wasn't.
 
 ## Tests
 

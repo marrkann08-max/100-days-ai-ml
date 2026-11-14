@@ -30,11 +30,18 @@ def main():
         laps = evaluate(evo.champion, unseen)
         rows.append((k, np.mean(laps >= 2), np.median(np.minimum(laps, 2)), k * GENERATIONS))
         print(rows[-1], flush=True)
+    # Control: is it the variety, or just 5x more racing? Same race budget as 5 tracks, on one track.
+    evo = Evolution(seed=0)
+    evo.train([Track(random_track(0))], GENERATIONS * 5)
+    laps = evaluate(evo.champion, unseen)
+    control = (np.mean(laps >= 2), np.median(np.minimum(laps, 2)), GENERATIONS * 5)
+    print("control", control, flush=True)
     lines = ["# How many training tracks?", "",
              f"{GENERATIONS} generations of 60 cars on k random tracks, champion raced on {len(unseen)} unseen tracks.", "",
              "| Training tracks | Unseen tracks finished | Median laps (of 2) | Races run while training |",
              "| ---: | ---: | ---: | ---: |"]
     lines += [f"| {k} | {f:.0%} | {m:.2f} | {r} |" for k, f, m, r in rows]
+    lines.append(f"| 1, trained 5x longer (control) | {control[0]:.0%} | {control[1]:.2f} | {control[2]} |")
     (ROOT / "results" / "training_tracks.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
