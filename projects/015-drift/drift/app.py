@@ -23,6 +23,7 @@ class App:
         self.drawing = None
         self.speed = 2
         self.show_rays = True
+        self.message = ""
 
     def set_track(self, track):
         self.track = track
@@ -86,6 +87,24 @@ class App:
                 self.speed = max(1, self.speed // 2)
             elif e.key == pygame.K_r:
                 self.show_rays = not self.show_rays
+            elif e.key == pygame.K_s:                     # keep the best driver
+                from pathlib import Path
+                from .evolve import save_champion
+                Path("champions").mkdir(exist_ok=True)
+                path = Path("champions") / f"gen{self.evo.generation:03d}.npz"
+                save_champion(path, self.evo.champion, self.evo.generation)
+                self.message = f"saved {path.as_posix()}"
+            elif e.key == pygame.K_l:                     # race the newest saved driver here
+                from pathlib import Path
+                from .evolve import load_champion
+                saved = sorted(Path("champions").glob("*.npz"))
+                if saved:
+                    self.evo.champion, gen = load_champion(saved[-1])
+                    self.mode = "champion"
+                    self.restart_race()
+                    self.message = f"loaded {saved[-1].name} (gen {gen})"
+                else:
+                    self.message = "nothing saved yet: press S"
             elif e.key == pygame.K_f:                     # fast-forward 10 generations off screen
                 self.evo.train([self.track], 10)
                 self.restart_race()
@@ -128,7 +147,8 @@ class App:
                  (f"speed       {self.speed}x", None), ("", None),
                  ("drag    draw a new track", None), ("n       random track", None),
                  ("c       champion / evolve", None), ("f       +10 generations", None),
-                 ("up/down speed", None), ("r       rays on/off", None)]
+                 ("up/down speed", None), ("r       rays on/off", None),
+                 ("s / l   save / load champion", None), ("", None), (self.message, (140, 220, 160))]
         for i, (t, col) in enumerate(lines):
             s.blit(self.font.render(t, True, col or (180, 190, 210)), (x, 20 + 22 * i))
         y0, w, h = 20 + 22 * len(lines) + 10, PANEL - 40, 110

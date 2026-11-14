@@ -134,3 +134,21 @@ class Evolution:
             if log:
                 log(self.generation, self.best_history[-1], self.mean_history[-1])
         return self.champion
+
+
+def save_champion(path, genome, generation=0, note=""):
+    """Write one brain to a small .npz file (weights plus a little metadata)."""
+    np.savez(path, genome=np.asarray(genome, float), generation=generation, note=note,
+             shape=np.array([N_IN, N_HID, N_OUT]))
+
+
+def load_champion(path):
+    """(genome, generation). Refuses files made for a different network shape."""
+    with np.load(path, allow_pickle=False) as data:
+        shape = tuple(int(v) for v in data["shape"])
+        if shape != (N_IN, N_HID, N_OUT):
+            raise ValueError(f"{path} is for a {shape} network, this build uses {(N_IN, N_HID, N_OUT)}")
+        genome = data["genome"]
+        if genome.shape != (N_WEIGHTS,):
+            raise ValueError(f"{path} has {genome.size} weights, expected {N_WEIGHTS}")
+        return genome, int(data["generation"])

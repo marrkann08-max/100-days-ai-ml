@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from drift.evolve import N_IN, N_WEIGHTS, RAY_LEN, Evolution, Race, sense, think
+from drift.evolve import N_IN, N_WEIGHTS, RAY_LEN, Evolution, Race, load_champion, save_champion, sense, think
 from drift.track import Track, random_track
 
 
@@ -57,6 +57,31 @@ class DriftTests(unittest.TestCase):
         evo.next_generation(fit)
         np.testing.assert_array_equal(evo.genomes[:3], top)
 
+
+
+class ChampionFileTests(unittest.TestCase):
+    def test_round_trip_drives_the_same(self):
+        import tempfile
+        from pathlib import Path
+        evo = Evolution(seed=3)
+        track = Track(random_track(4))
+        evo.train([track], 2)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "best.npz"
+            save_champion(path, evo.champion, evo.generation)
+            genome, gen = load_champion(path)
+        self.assertEqual(gen, 2)
+        np.testing.assert_array_equal(genome, evo.champion)
+        self.assertEqual(Race(track, genome[None]).run()[0], Race(track, evo.champion[None]).run()[0])
+
+    def test_wrong_size_is_refused(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bad.npz"
+            save_champion(path, np.zeros(N_WEIGHTS - 1))
+            with self.assertRaises(ValueError):
+                load_champion(path)
 
 if __name__ == "__main__":
     unittest.main()

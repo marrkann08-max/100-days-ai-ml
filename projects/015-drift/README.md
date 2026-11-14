@@ -33,6 +33,7 @@ After setup, Windows users can also double-click `run.cmd`.
 | F | Train 10 more generations instantly |
 | ↑ / ↓ | Faster / slower |
 | R | Show / hide the leader's sensor rays |
+| S / L | Save the champion to `champions/`, or load the newest one and race it on the current track |
 
 ## How it works
 
