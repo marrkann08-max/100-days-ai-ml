@@ -22,6 +22,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 012 | **Regrow** | Neural cellular automata in PyTorch: one tiny network in every cell learns to grow a flower from a single cell and heal it when you cut it | [Setup & source](projects/012-regrow) |
 | 013 | **Earmark** | Shazam-style audio fingerprinting from scratch: spectrogram peaks, hashed peak pairs and offset voting name one of 16 self-composed songs from a noisy 3-second clip | [Setup & source](projects/013-earmark) |
 | 014 | **Q-Maze** | Tabular Q-learning in a random maze with lava, with a live value map and policy arrows; edit walls while it learns | [Setup & source](projects/014-q-maze) |
+| 015 | **Drift** | Neuroevolution: 60 cars with tiny neural networks learn to race a track you draw; training on 3 tracks instead of 1 lifts unseen-track finishes from 5% to 45% | [Setup & source](projects/015-drift) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -53,7 +54,8 @@ projects/
 ├── 011-inkwell/                   reaction-diffusion painter with texture-matching search
 ├── 012-regrow/                    neural cellular automata that grow and heal
 ├── 013-earmark/                   audio fingerprinting that names a song from a noisy clip
-└── 014-q-maze/                    Q-learning agent with a live value map
+├── 014-q-maze/                    Q-learning agent with a live value map
+└── 015-drift/                     neuroevolved cars on a track you draw
 ```
 
 ## Running a project
