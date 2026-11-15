@@ -56,10 +56,21 @@ def jitter(stroke_list, rng):
     return [((s - centre) @ m.T) + rng.normal(0, span * 0.006, s.shape) for s in stroke_list]
 
 
-def teach(model, stroke_list, label, copies=30, rounds=5, seed=None):
+def teach(model, stroke_list, label, copies=30, rounds=5, seed=None, rehearse=20):
+    """Learn one labelled drawing without forgetting the rest.
+
+    Training only on the new copies drags every output towards `label`: after 5
+    upside-down houses it called 92% of normal doodles "house" (see rotation.py).
+    So each round also replays `rehearse` fresh synthetic doodles per class,
+    reminding it what everything else looks like. rehearse=0 is the old behaviour.
+    """
     rng = np.random.default_rng(seed)
     x = np.array([rasterise(jitter(stroke_list, rng)).ravel() for _ in range(copies)])
     y = np.full(copies, CLASSES.index(label))
+    if rehearse:
+        from .doodles import dataset
+        old_x, old_y = dataset(rehearse, int(rng.integers(1 << 30)), 0.4)
+        x, y = np.vstack([x, old_x]), np.concatenate([y, old_y])
     model.early_stopping = False          # partial_fit can't hold data back for validation
     if getattr(model, "best_loss_", None) is None:
         model.best_loss_ = min(model.loss_curve_)   # not recorded when trained with early stopping

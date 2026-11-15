@@ -16,4 +16,5 @@ Teaching 5 upside-down houses (the in-app Tab key), then testing on 35 other ups
 | | Upside-down houses | All upright doodles |
 | --- | ---: | ---: |
 | before | 0% | 98% |
-| after teaching 5 | 100% | 8% |
+| after teaching 5, new examples only | 100% | 8% |
+| after teaching 5, with rehearsal | 86% | 99% |

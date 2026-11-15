@@ -58,5 +58,21 @@ class ModelTests(unittest.TestCase):
         self.assertEqual([len(s) for s in jitter(d, rng)], [len(s) for s in d])
 
 
+
+class ForgettingTests(unittest.TestCase):
+    def test_teaching_does_not_wipe_out_other_classes(self):
+        import copy
+        from sketch.doodles import CLASSES, hand_drawn, rasterise
+        from sketch.model import load_or_train, teach
+        model = copy.deepcopy(load_or_train(log=lambda *_: None))
+        rng = np.random.default_rng(11)
+        fresh = [(i, hand_drawn(c, rng)) for i, c in enumerate(CLASSES) for _ in range(10)]
+        x = np.array([rasterise(s).ravel() for _, s in fresh])
+        y = np.array([i for i, _ in fresh])
+        drawing = [np.array([[0, 0], [1, 1]]) * 0.9, np.array([[0, 1], [1, 0]]) * 0.9]     # an X, not a known shape
+        for k in range(3):
+            teach(model, drawing, "star", seed=k)
+        self.assertGreater((model.predict(x) == y).mean(), 0.85)
+
 if __name__ == "__main__":
     unittest.main()

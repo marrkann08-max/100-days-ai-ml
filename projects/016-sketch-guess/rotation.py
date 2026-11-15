@@ -39,23 +39,27 @@ def main():
     for a, acc in rows:
         print(f"{a:>3} deg  {acc:.1%}")
 
-    # Teach it upside-down houses with 5 examples and see what that costs elsewhere.
+    # Teach it upside-down houses with 5 examples and see what that costs elsewhere,
+    # without and with rehearsal (replaying ordinary doodles alongside the new ones).
+    import copy
     house = CLASSES.index("house")
     upside = [(house, rotate(s, 180)) for i, s in fresh if i == house]
-    teach_rng = np.random.default_rng(1)
-    before_house = accuracy(model, upside[5:])
-    before_all = accuracy(model, fresh)
-    for _, s in upside[:5]:
-        teach(model, s, "house", seed=int(teach_rng.integers(1 << 30)))
-    after_house = accuracy(model, upside[5:])
-    after_all = accuracy(model, fresh)
+    before_house, before_all = accuracy(model, upside[5:]), accuracy(model, fresh)
+    after = {}
+    for rehearse in (0, 20):
+        m = copy.deepcopy(model)
+        teach_rng = np.random.default_rng(1)
+        for _, s in upside[:5]:
+            teach(m, s, "house", seed=int(teach_rng.integers(1 << 30)), rehearse=rehearse)
+        after[rehearse] = accuracy(m, upside[5:]), accuracy(m, fresh)
     lines = ["# Rotation", "", f"{PER_CLASS} fresh doodles per class, rotated about their centre.", "",
              "| Rotation | Accuracy |", "| ---: | ---: |"]
     lines += [f"| {a}° | {acc:.0%} |" for a, acc in rows]
     lines += ["", "Teaching 5 upside-down houses (the in-app Tab key), then testing on 35 other upside-down houses:", "",
               "| | Upside-down houses | All upright doodles |", "| --- | ---: | ---: |",
               f"| before | {before_house:.0%} | {before_all:.0%} |",
-              f"| after teaching 5 | {after_house:.0%} | {after_all:.0%} |"]
+              f"| after teaching 5, new examples only | {after[0][0]:.0%} | {after[0][1]:.0%} |",
+              f"| after teaching 5, with rehearsal | {after[20][0]:.0%} | {after[20][1]:.0%} |"]
     (ROOT / "results" / "rotation.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[-4:]))
 
