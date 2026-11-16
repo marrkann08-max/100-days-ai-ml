@@ -61,6 +61,21 @@ Average clicks lost compared with always showing the best headline: 200 simulate
 - **UCB1 is too cautious here.** Its uncertainty bonus is tuned for worst cases, and with click rates this low it keeps re-checking headlines it should have dropped.
 - **When rates drift, plain Thompson gets stuck.** After thousands of visitors its beliefs are so confident that it doesn't notice the best headline has changed. Forgetting fixes that and wins by the end, at the cost of some regret when nothing changes. Choosing the strategy means deciding how much you expect the world to change.
 
+### How fast should it forget?
+
+The forgetting sampler multiplies its evidence by a discount every visitor. `forgetting.py` sweeps it ([table](results/forgetting.md)):
+
+| Discount | Remembers about | Fixed rates | Drifting rates |
+| ---: | ---: | ---: | ---: |
+| 0.99 | 100 visitors | 189.7 | 415.2 |
+| 0.995 | 200 | 164.9 | 311.8 |
+| **0.999** | **1,000** | 100.1 | **175.7** |
+| 0.9995 | 2,000 | 79.1 | 189.7 |
+| 0.9999 | 10,000 | 58.8 | 270.4 |
+| 1 (never) | forever | **51.7** | 318.7 |
+
+Forgetting too fast is as bad as never forgetting: with a 100-visitor memory, a headline with a 5% click rate gets about 5 clicks of evidence, which is not enough to tell it from its neighbours. The best memory for drifting rates (about 1,000 visitors) is the one the app uses; in a world that never changes, every bit of forgetting costs something.
+
 ## Tests
 
 ```powershell
