@@ -62,6 +62,26 @@ class UCB1(Strategy):
         return int(np.argmax(self.estimates() + np.sqrt(2 * np.log(t) / self.pulls)))
 
 
+class UCB1Tuned(Strategy):
+    """UCB1 with a variance-aware bonus (Auer et al., 2002).
+
+    UCB1's bonus assumes the worst possible spread of rewards. For a headline
+    clicked 5% of the time the real variance is p(1 - p) ~ 0.05, far below the
+    0.25 maximum, so the bonus can shrink a lot and it stops re-checking losers.
+    """
+    name = "UCB1-Tuned"
+
+    def choose(self):
+        untried = np.flatnonzero(self.pulls == 0)
+        if len(untried):
+            return int(untried[0])
+        t = self.pulls.sum()
+        mean = self.estimates()
+        log_term = np.log(t) / self.pulls
+        variance = mean * (1 - mean) + np.sqrt(2 * log_term)        # Bernoulli variance plus its own uncertainty
+        return int(np.argmax(mean + np.sqrt(log_term * np.minimum(0.25, variance))))
+
+
 class Thompson(Strategy):
     """Keep a Beta belief per arm; sample one plausible rate from each and play the best sample."""
     name = "Thompson"

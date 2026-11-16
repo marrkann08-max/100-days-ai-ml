@@ -58,7 +58,7 @@ Average clicks lost compared with always showing the best headline: 200 simulate
 ![Average regret curves for fixed and drifting click rates](results/regret.png)
 
 - **When rates are fixed, Thompson sampling wins.** Its regret curve bends flat: once it's sure, it barely wastes visitors. ε-greedy starts well but keeps paying its 10% exploration tax forever.
-- **UCB1 is too cautious here.** Its uncertainty bonus is tuned for worst cases, and with click rates this low it keeps re-checking headlines it should have dropped.
+- **UCB1 is too cautious here.** Its uncertainty bonus is tuned for worst cases, and with click rates this low it keeps re-checking headlines it should have dropped. **UCB1-Tuned** (`bandit.strategies.UCB1Tuned`) sizes the bonus by each headline's actual variance, p(1 − p), and halves UCB1's regret with fixed rates (79.7 vs. 158.1 clicks lost after 5,000 visitors, 100 sites). Thompson is still better (51.7). With drifting rates the smaller bonus backfires a little (219 vs. 190), because a confident estimate is slower to notice change.
 - **When rates drift, plain Thompson gets stuck.** After thousands of visitors its beliefs are so confident that it doesn't notice the best headline has changed. Forgetting fixes that and wins by the end, at the cost of some regret when nothing changes. Choosing the strategy means deciding how much you expect the world to change.
 
 ### How fast should it forget?

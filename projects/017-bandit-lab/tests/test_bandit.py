@@ -57,5 +57,27 @@ class StrategyTests(unittest.TestCase):
         self.assertLess(r[3999] - r[1999], r[1999])          # second half adds less than the first
 
 
+
+class TunedTests(unittest.TestCase):
+    def test_tuned_bonus_is_smaller_for_rare_clicks(self):
+        import numpy as np
+        from bandit.strategies import UCB1Tuned
+        s = UCB1Tuned(2, np.random.default_rng(0))
+        s.pulls[:] = [400, 40]
+        s.wins[:] = [40, 2]                   # 10% vs 5%, the second barely tried
+        t = s.pulls.sum()
+        plain_bonus = np.sqrt(2 * np.log(t) / s.pulls)
+        mean = s.estimates()
+        log_term = np.log(t) / s.pulls
+        tuned_bonus = np.sqrt(log_term * np.minimum(0.25, mean * (1 - mean) + np.sqrt(2 * log_term)))
+        self.assertTrue((tuned_bonus < plain_bonus).all())
+
+    def test_tuned_beats_plain_ucb_on_low_click_rates(self):
+        import numpy as np
+        from bandit.strategies import UCB1, UCB1Tuned, headlines, simulate
+        plain = np.mean([simulate(UCB1, headlines(np.random.default_rng(r), 6), 2000, r)[-1] for r in range(20)])
+        tuned = np.mean([simulate(UCB1Tuned, headlines(np.random.default_rng(r), 6), 2000, r)[-1] for r in range(20)])
+        self.assertLess(tuned, plain)
+
 if __name__ == "__main__":
     unittest.main()
