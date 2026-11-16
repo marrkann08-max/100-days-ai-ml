@@ -24,6 +24,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 014 | **Q-Maze** | Tabular Q-learning in a random maze with lava, with a live value map and policy arrows; edit walls while it learns | [Setup & source](projects/014-q-maze) |
 | 015 | **Drift** | Neuroevolution: 60 cars with tiny neural networks learn to race a track you draw; training on 3 tracks instead of 1 lifts unseen-track finishes from 5% to 45% | [Setup & source](projects/015-drift) |
 | 016 | **Sketch Guess** | A neural network trained on self-generated wobbly doodles guesses your drawing live; training on unfinished sketches lifts half-drawn accuracy from 37% to 86%, and you can teach it new drawings | [Setup & source](projects/016-sketch-guess) |
+| 017 | **Bandit Lab** | Random, ε-greedy, UCB1 and Thompson sampling serve the same headlines side by side, with live belief curves and regret; a forgetting Thompson sampler wins when tastes drift | [Setup & source](projects/017-bandit-lab) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -57,7 +58,8 @@ projects/
 ├── 013-earmark/                   audio fingerprinting that names a song from a noisy clip
 ├── 014-q-maze/                    Q-learning agent with a live value map
 ├── 015-drift/                     neuroevolved cars on a track you draw
-└── 016-sketch-guess/              live doodle classifier you can teach
+├── 016-sketch-guess/              live doodle classifier you can teach
+└── 017-bandit-lab/                explore vs. exploit strategies, side by side
 ```
 
 ## Running a project
