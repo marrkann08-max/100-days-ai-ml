@@ -17,8 +17,9 @@ BOS = "\x02"
 
 
 class CharModel:
-    def __init__(self, order=6):
+    def __init__(self, order=6, discount=DISCOUNT):
         self.order = order
+        self.discount = discount
         self.counts = [defaultdict(Counter) for _ in range(order)]   # counts[k][context of length k][char]
         self.vocab = []
 
@@ -50,10 +51,10 @@ class CharModel:
             if not chars:
                 continue
             total = sum(chars.values())
-            backoff = DISCOUNT * len(chars) / total
+            backoff = self.discount * len(chars) / total
             new = {ch: backoff * p for ch, p in probs.items()}
             for ch, c in chars.items():
-                new[ch] = new.get(ch, 0.0) + max(c - DISCOUNT, 0) / total
+                new[ch] = new.get(ch, 0.0) + max(c - self.discount, 0) / total
             probs = new
         if len(self._cache) < 200_000:
             self._cache[context] = probs

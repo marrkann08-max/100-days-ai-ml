@@ -70,6 +70,16 @@ Trained on 9 out of 10 standard library files, tested on the rest (`python bench
 
 `results/samples.md` has samples at three temperatures. At **0.3** the model loops: it keeps choosing the single likeliest character, often a space inside deep indentation, and fills the line with spaces. At **0.7** it writes plausible Python with invented names. At **1.1** it starts mixing in unlikely characters. Temperature is the trade-off between safe and repetitive, and varied and wrong.
 
+### Tuning the discount
+
+Kneser–Ney takes a fixed discount from every seen count and gives it to the shorter contexts. 0.75 is the textbook value, from word models. `discount.py` sweeps it for this character model ([table](results/discount.md)):
+
+| Discount | 0.3 | 0.5 | 0.75 (default) | 0.85 | 0.9 | 0.95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bits per character | 1.92 | 1.79 | 1.71 | 1.70 | 1.69 | 1.70 |
+
+Characters want a bigger discount than words. Most 7-character contexts in code are seen only once or twice, so their counts say less than they seem to, and more weight belongs with the shorter, better-estimated contexts. The gain from 0.75 to 0.9 is small (about 1%), so the default stays and the README tables stay comparable; `CharModel(7, discount=0.9)` is there if you want it.
+
 ## Tests
 
 ```powershell
