@@ -44,5 +44,16 @@ class ModelTests(unittest.TestCase):
         self.assertNotIn("doc9", train.split("\n"))
 
 
+
+class SurpriseTests(unittest.TestCase):
+    def test_typo_line_is_the_most_surprising(self):
+        from ghostwriter.model import CharModel
+        normal = "def add(a, b):\n    return a + b\n\n"
+        model = CharModel(5).fit(normal * 40 + "for item in items:\n    print(item)\n" * 40)
+        text = "def add(a, b):\n    return a + b\n\ndef add(a, b):\n    retrun a + b\n"
+        ranked = model.line_surprise(text)
+        self.assertEqual(ranked[0][0], 5)            # line 5 has the typo
+        self.assertEqual(len(ranked), 4)             # blank line skipped
+
 if __name__ == "__main__":
     unittest.main()

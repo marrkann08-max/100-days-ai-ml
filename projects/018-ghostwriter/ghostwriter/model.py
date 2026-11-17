@@ -71,6 +71,26 @@ class CharModel:
             n += 1
         return total / max(n, 1)
 
+    def line_surprise(self, text):
+        """[(line number, bits per character, line)] for every non-blank line, most surprising first.
+
+        Each line is scored with the real text before it as context, so the
+        model knows where it is (indentation, inside a string, and so on).
+        Typos and unusual code stand out because the model didn't expect them.
+        """
+        floor = 1e-6
+        out = []
+        start = 0
+        for number, line in enumerate(text.split("\n"), 1):
+            if line.strip():
+                bits = 0.0
+                for i in range(start, start + len(line)):
+                    p = self.distribution(text[max(0, i - self.order):i]).get(text[i], floor)
+                    bits -= math.log2(max(p, floor))
+                out.append((number, bits / len(line), line))
+            start += len(line) + 1
+        return sorted(out, key=lambda r: -r[1])
+
     def generate(self, prompt="", length=400, temperature=0.8, seed=None):
         rng = np.random.default_rng(seed)
         out = prompt

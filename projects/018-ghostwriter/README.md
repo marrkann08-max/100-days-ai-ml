@@ -28,6 +28,7 @@ def parse_args(self, path, mode='r', encoding=None):
 | `--corpus D:\some\folder` | Every `.txt` file in a folder |
 | `--order 7` | How many characters of context, plus one |
 | `--temp 0.7` | Randomness: 0 always picks the likeliest character; above 1 gets wild |
+| `--surprise FILE` | Instead of writing, read FILE and list its most surprising lines: typos, odd names and unusual code float to the top |
 
 At the prompt, type `t 1.2` to change the temperature, or press Enter on an empty line for a surprise.
 
@@ -69,6 +70,19 @@ Trained on 9 out of 10 standard library files, tested on the rest (`python bench
 - **More data keeps helping.** 100× more text takes off over a bit per character. This is the scaling story behind modern language models, in miniature.
 
 `results/samples.md` has samples at three temperatures. At **0.3** the model loops: it keeps choosing the single likeliest character, often a space inside deep indentation, and fills the line with spaces. At **0.7** it writes plausible Python with invented names. At **1.1** it starts mixing in unlikely characters. Temperature is the trade-off between safe and repetitive, and varied and wrong.
+
+### A typo finder for free
+
+A model that predicts text also knows when text is *unlikely*. `--surprise FILE` scores every line by bits per character, using the real code before it as context. On a 12-line file with one misspelled keyword:
+
+```
+    8   3.01  retrun result
+   12   2.42  print(total([1, 2, 3]))
+    1   2.42  import os
+    4   2.34  def total(values):
+```
+
+The typo comes out on top without the model knowing any Python rules: `retrun` is simply a sequence of characters it has almost never seen. It is not a linter (short lines and rare names also score high), but it's a nice demonstration that prediction, compression and error detection are the same skill.
 
 ### Tuning the discount
 
