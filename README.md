@@ -25,6 +25,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 015 | **Drift** | Neuroevolution: 60 cars with tiny neural networks learn to race a track you draw; training on 3 tracks instead of 1 lifts unseen-track finishes from 5% to 45% | [Setup & source](projects/015-drift) |
 | 016 | **Sketch Guess** | A neural network trained on self-generated wobbly doodles guesses your drawing live; training on unfinished sketches lifts half-drawn accuracy from 37% to 86%, and you can teach it new drawings | [Setup & source](projects/016-sketch-guess) |
 | 017 | **Bandit Lab** | Random, ε-greedy, UCB1 and Thompson sampling serve the same headlines side by side, with live belief curves and regret; a forgetting Thompson sampler wins when tastes drift | [Setup & source](projects/017-bandit-lab) |
+| 018 | **Ghostwriter** | A character n-gram language model with Kneser–Ney smoothing learns Python's standard library (or any text) and writes more of it; from 4 characters of context it predicts Python better than zip, bz2 and xz compress it | [Setup & source](projects/018-ghostwriter) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -53,13 +54,14 @@ projects/
 ├── 008-fedtraffic/               federated spatio-temporal traffic forecasting (research project)
 ├── 009-kindred/                  digital-human conversation companion for dementia care
 ├── 010-epicycle/                 Fourier circles that redraw any shape
-├── 011-inkwell/                   reaction-diffusion painter with texture-matching search
-├── 012-regrow/                    neural cellular automata that grow and heal
-├── 013-earmark/                   audio fingerprinting that names a song from a noisy clip
-├── 014-q-maze/                    Q-learning agent with a live value map
-├── 015-drift/                     neuroevolved cars on a track you draw
-├── 016-sketch-guess/              live doodle classifier you can teach
-└── 017-bandit-lab/                explore vs. exploit strategies, side by side
+├── 011-inkwell/                  reaction-diffusion painter with texture-matching search
+├── 012-regrow/                   neural cellular automata that grow and heal
+├── 013-earmark/                  audio fingerprinting that names a song from a noisy clip
+├── 014-q-maze/                   Q-learning agent with a live value map
+├── 015-drift/                    neuroevolved cars on a track you draw
+├── 016-sketch-guess/             live doodle classifier you can teach
+├── 017-bandit-lab/               explore vs. exploit strategies, side by side
+└── 018-ghostwriter/              character language model that writes like any text
 ```
 
 ## Running a project
