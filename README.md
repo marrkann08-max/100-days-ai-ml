@@ -26,6 +26,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 016 | **Sketch Guess** | A neural network trained on self-generated wobbly doodles guesses your drawing live; training on unfinished sketches lifts half-drawn accuracy from 37% to 86%, and you can teach it new drawings | [Setup & source](projects/016-sketch-guess) |
 | 017 | **Bandit Lab** | Random, ε-greedy, UCB1 and Thompson sampling serve the same headlines side by side, with live belief curves and regret; a forgetting Thompson sampler wins when tastes drift | [Setup & source](projects/017-bandit-lab) |
 | 018 | **Ghostwriter** | A character n-gram language model with Kneser–Ney smoothing learns Python's standard library (or any text) and writes more of it; from 4 characters of context it predicts Python better than zip, bz2 and xz compress it | [Setup & source](projects/018-ghostwriter) |
+| 019 | **Hand Duel** | Rock-paper-scissors with your real hand: MediaPipe landmarks and a from-scratch k-NN read your gesture, and a pattern-learning opponent beats habitual players up to 94% of the time | [Setup & source](projects/019-hand-duel) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -61,7 +62,8 @@ projects/
 ├── 015-drift/                    neuroevolved cars on a track you draw
 ├── 016-sketch-guess/             live doodle classifier you can teach
 ├── 017-bandit-lab/               explore vs. exploit strategies, side by side
-└── 018-ghostwriter/              character language model that writes like any text
+├── 018-ghostwriter/              character language model that writes like any text
+└── 019-hand-duel/                webcam rock-paper-scissors against an AI that learns your habits
 ```
 
 ## Running a project
