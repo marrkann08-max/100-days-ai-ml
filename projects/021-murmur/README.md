@@ -54,6 +54,24 @@ Evolution cut losses by half compared with my hand-tuned flock, and the genome s
 - **Separation up, alignment down.** Birds keep more personal space and copy their neighbours less. When the hawk arrives, the flock can split into gaps instead of moving as one block that the hawk simply follows.
 - **Cohesion stays about the same.** They still regroup, which matters: in a dense flock, the hawk keeps switching between targets that are all equally close.
 
+### Which rules matter? Knock them out
+
+`ablation.py` takes the evolved flock and removes one urge at a time, on the same 10 fresh hunts ([table](results/ablation.md)):
+
+| Knocked out | Survival | Change |
+| --- | ---: | ---: |
+| nothing | 94.5% | |
+| flee | 79.9% | **−14.6 pts** |
+| alignment | 89.5% | −5.0 pts |
+| cohesion | 89.6% | −4.9 pts |
+| view back to 70 | 93.6% | −0.9 pts |
+| wander | 94.0% | −0.5 pts |
+| separation | 95.8% | **+1.3 pts** |
+
+- **Fleeing is most of it**, as expected. Without it the evolved flock is no better than classic boids.
+- **Flocking itself is worth about 5 points each for cohesion and alignment.** Birds that stay together and move together lose fewer to the hawk than the same birds acting alone.
+- **Separation surprised me.** I read the evolved genome's high separation (2.37) as "keep gaps so the flock can split". The ablation says the opposite: with no separation at all, survival is slightly *higher*. Evolution only had 10 generations and noisy fitness, so it carried along a value that doesn't help. Reading meaning into every evolved number is a trap; knocking them out is the test.
+
 ## Tests
 
 ```powershell
