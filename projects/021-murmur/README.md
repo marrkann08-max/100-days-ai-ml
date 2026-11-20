@@ -1,0 +1,63 @@
+# Day 021 — Murmur
+
+A hawk dives into a flock. Does the flock stick together or scatter? Starlings, sardines and wildebeest have all settled on an answer. Here, evolution has to find it.
+
+Every bird follows five simple urges: move towards the middle of nearby birds (**cohesion**), match their heading (**alignment**), don't crowd (**separation**), get away from the hawk if you can see it (**flee**), and a little **wander**. How strongly each bird feels each urge, plus how far it can see, makes six numbers. A **genetic algorithm** tunes those six numbers so that as many birds as possible survive the hawk.
+
+![The evolved flock in a tight ball, 148 of 150 birds alive, with the hawk (red) and its sight range](assets/preview.png)
+
+## Run it
+
+Python 3.11 or newer. Tested on Windows 11 with Python 3.14.5.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m murmur
+```
+
+After setup, Windows users can also double-click `run.cmd`.
+
+## Try these first
+
+1. Watch the **evolved** flock (it starts selected). When the hawk gets close, the ball splits and flows round it, then closes up again.
+2. Press **2** for classic boids, which flock beautifully but ignore the hawk. Count the catches.
+3. Press **H** to be the hawk, steering with the mouse. Try to catch a bird from the evolved flock.
+
+| Key | Action |
+| --- | --- |
+| 1 / 2 / 3 / 4 | Solo runners / classic boids / hand-tuned + flee / evolved |
+| R | New hunt |
+| H | Be the hawk (it follows your mouse) |
+
+## How it works
+
+**The flock** (`flock.py`) is Craig Reynolds' *boids* (1987), vectorised so all birds update in one set of NumPy operations. Each bird only sees birds within its view radius. It adds up its five urges, weighted by its genome, steers a quarter of the way towards that direction and flies at constant speed. The world wraps at the edges.
+
+**The hawk** is 50% faster than the birds. It chases whichever bird is nearest, catches it if it gets within 10 px, then has to circle away for a moment before attacking again.
+
+**Evolution.** 12 flocks per generation. Each is scored on the fraction of 80 birds alive after 800 steps, averaged over 3 hunts with new starting positions every generation, so a flock can't win by luck. The top quarter breed: each child's genes are a random blend of two parents, plus noise. The two best survive unchanged. That's 10 generations, about 8 minutes on a laptop.
+
+## Results
+
+Survival on 10 hunts that were never used during evolution (`python benchmark.py`):
+
+| Rules | Survival | Cohesion | Alignment | Separation | Flee | Wander | View |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Solo runners (no flocking) | 81% | 0 | 0 | 1.0 | 2.0 | 0.6 | 70 |
+| Classic boids (ignores hawk) | 81% | 1.0 | 1.0 | 1.5 | 0 | 0.2 | 70 |
+| Classic + flee, hand-tuned | 88% | 1.0 | 1.0 | 1.5 | 5.0 | 0.2 | 90 |
+| **Evolved** | **94%** | 1.15 | 0.68 | 2.37 | 7.87 | 0.31 | 104 |
+
+Evolution cut losses by half compared with my hand-tuned flock, and the genome shows how:
+- **Flee almost at maximum, and see far.** Every bird reacts to the hawk from further away and more strongly.
+- **Separation up, alignment down.** Birds keep more personal space and copy their neighbours less. When the hawk arrives, the flock can split into gaps instead of moving as one block that the hawk simply follows.
+- **Cohesion stays about the same.** They still regroup, which matters: in a dense flock, the hawk keeps switching between targets that are all equally close.
+
+## Tests
+
+```powershell
+.venv\Scripts\python -m unittest discover -s tests -v
+```
+
+The tests check that distances wrap round the world the short way, that birds keep constant speed and stay in the world, that alignment makes headings agree, that the hawk catches a sitting bird, that fleeing improves survival, and that evolution returns a valid genome.
