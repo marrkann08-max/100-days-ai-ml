@@ -72,6 +72,20 @@ Evolution cut losses by half compared with my hand-tuned flock, and the genome s
 - **Flocking itself is worth about 5 points each for cohesion and alignment.** Birds that stay together and move together lose fewer to the hawk than the same birds acting alone.
 - **Separation surprised me.** I read the evolved genome's high separation (2.37) as "keep gaps so the flock can split". The ablation says the opposite: with no separation at all, survival is slightly *higher*. Evolution only had 10 generations and noisy fitness, so it carried along a value that doesn't help. Reading meaning into every evolved number is a trap; knocking them out is the test.
 
+### Against a faster hawk
+
+Evolution only ever saw a hawk at 1.5× bird speed. `hawk_speed.py` makes it faster ([table](results/hawk_speed.md)):
+
+| Hawk vs. birds | Hand-tuned + flee | Evolved | Evolved advantage |
+| ---: | ---: | ---: | ---: |
+| 1.25× | 93.5% | 95.2% | +1.8 pts |
+| **1.5× (trained)** | 88.3% | 94.5% | **+6.2 pts** |
+| 1.75× | 84.0% | 88.9% | +4.9 pts |
+| 2× | 82.8% | 84.5% | +1.8 pts |
+| 2.25× | 77.9% | 78.1% | +0.3 pts |
+
+The evolved rules are specialists. Their edge is biggest against the hawk they were bred against and fades as it gets faster: at 2.25× bird speed no amount of clever flocking outruns it, and both flocks lose the same birds. To get rules that hold up, evolution would need to face a range of hawks, the same lesson as training Drift's cars on more than one track.
+
 ## Tests
 
 ```powershell
