@@ -8,8 +8,14 @@ Two ways to write a bit:
   replace  - set the last bit to the message bit (classic, easy to detect)
   match    - if the last bit is wrong, add or subtract 1 at random
              (same capacity and invisibility, much harder to detect)
+
+The password also encrypts the message (XOR with a SHA-256 keystream) and
+signs it with a 4-byte HMAC tag. Without that, the password only shuffled
+where the bits went: the bits themselves were the plain message, and a wrong
+password could "reveal" random garbage instead of saying nothing was found.
 """
 import hashlib
+import hmac
 
 import numpy as np
 
@@ -23,9 +29,36 @@ def _bits(data: bytes):
     return np.unpackbits(np.frombuffer(data, np.uint8))
 
 
+TAG = 4
+
+
+def _keystream(password, n):
+    out = bytearray()
+    counter = 0
+    while len(out) < n:
+        out += hashlib.sha256(f"hidden-ink|{password}|{counter}".encode()).digest()
+        counter += 1
+    return bytes(out[:n])
+
+
+def _seal(data, password):
+    """Encrypt, then append a tag that only the right password reproduces."""
+    secret = bytes(a ^ b for a, b in zip(data, _keystream(password, len(data))))
+    tag = hmac.new(password.encode(), data, hashlib.sha256).digest()[:TAG]
+    return secret + tag
+
+
+def _open(sealed, password):
+    secret, tag = sealed[:-TAG], sealed[-TAG:]
+    data = bytes(a ^ b for a, b in zip(secret, _keystream(password, len(secret))))
+    if not hmac.compare_digest(tag, hmac.new(password.encode(), data, hashlib.sha256).digest()[:TAG]):
+        raise ValueError("no message found (wrong password?)")
+    return data
+
+
 def capacity(img):
-    """Bytes that fit in an image (one bit per colour value, minus the header)."""
-    return img.size // 8 - 4
+    """Bytes of message that fit (one bit per colour value, minus the length header and the tag)."""
+    return img.size // 8 - 4 - TAG
 
 
 def hide(img, message, password="", method="replace", seed=0):
@@ -33,7 +66,8 @@ def hide(img, message, password="", method="replace", seed=0):
     data = message.encode("utf-8") if isinstance(message, str) else bytes(message)
     if len(data) > capacity(img):
         raise ValueError(f"message is {len(data)} bytes; this image holds {capacity(img)}")
-    payload = _bits(len(data).to_bytes(4, "big") + data)
+    sealed = _seal(data, password)
+    payload = _bits(len(sealed).to_bytes(4, "big") + sealed)
     flat = img.reshape(-1).astype(np.int16)
     where = _order(flat.size, password)[: len(payload)]
     current = flat[where] & 1
@@ -56,7 +90,7 @@ def reveal(img, password=""):
     order = _order(flat.size, password)
     header = flat[order[:32]] & 1
     length = int.from_bytes(np.packbits(header).tobytes(), "big")
-    if length > capacity(img) or length < 0:
+    if not TAG <= length <= capacity(img) + TAG:
         raise ValueError("no message found (wrong password?)")
     bits = flat[order[32:32 + 8 * length]] & 1
-    return np.packbits(bits).tobytes().decode("utf-8", errors="replace")
+    return _open(np.packbits(bits).tobytes(), password).decode("utf-8", errors="replace")

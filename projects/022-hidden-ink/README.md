@@ -26,11 +26,13 @@ Save as **PNG**: JPEG compression rewrites the last bits and destroys the messag
 
 ### Hiding
 
-1. The message gets a 32-bit length header, and both become a stream of bits.
+1. The message is **encrypted** with the password (XOR with a SHA-256 keystream) and gets a 4-byte **HMAC tag**. Then a 32-bit length header goes in front, and all of it becomes a stream of bits.
 2. The password seeds a shuffle of all the colour values in the image, and the bits go into the last bit of the first *n* values in that order. Without the password, you don't know where to look.
 3. Two ways to write a bit:
    - **replace**: set the last bit to the message bit. The classic method.
    - **match** (±1 embedding): if the last bit is already right, leave it; if not, add or subtract 1 at random. Same capacity, same invisibility.
+
+Why encrypt as well as shuffle? In the first version the password only decided *where* the bits went; the bits themselves were the plain message. Anyone who guessed the order, or tried a few likely passwords, read it directly, and a wrong password "revealed" random garbage instead of saying nothing was there. Now a wrong password fails the tag check and `reveal` says **no message found**, and the stored bits look random even with the right order. Encryption also helps against detection a little: the embedded bits are uniformly random, which is what the detectors below already assume.
 
 ### Detecting
 

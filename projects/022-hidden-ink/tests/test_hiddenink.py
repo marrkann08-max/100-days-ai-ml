@@ -28,6 +28,25 @@ class StegoTests(unittest.TestCase):
             got = None
         self.assertNotEqual(got, "secret plans")
 
+    def test_wrong_password_is_reported_not_garbage(self):
+        out = hide(self.img, "secret plans", "right")
+        for guess in ("wrong", "", "Right", "right "):
+            with self.subTest(guess), self.assertRaises(ValueError):
+                reveal(out, guess)
+
+    def test_bits_in_the_image_are_not_the_plain_message(self):
+        from hiddenink.stego import _bits, _order
+        message = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        out = hide(self.img, message, "pw", "replace")
+        flat = out.reshape(-1)
+        stored = np.packbits(flat[_order(flat.size, "pw")[32:32 + 8 * len(message)]] & 1).tobytes()
+        self.assertNotEqual(stored, message.encode())
+        self.assertGreater(len(set(stored)), 10)      # encrypted bytes look random, not 32 copies of "A"
+
+    def test_clean_image_has_no_message(self):
+        with self.assertRaises(ValueError):
+            reveal(self.img, "pw")
+
     def test_capacity_limit(self):
         with self.assertRaises(ValueError):
             hide(self.img, b"a" * (capacity(self.img) + 1))
