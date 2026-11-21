@@ -80,5 +80,35 @@ class DetectTests(unittest.TestCase):
         self.assertGreater(acc, 0.9)
 
 
+
+class FileTests(unittest.TestCase):
+    def test_binary_file_round_trip(self):
+        from hiddenink.stego import reveal_bytes
+        data = bytes(range(256)) * 20                        # every byte value, not valid UTF-8
+        out = hide(photo(1), data, "pw", "match")
+        self.assertEqual(reveal_bytes(out, "pw"), data)
+
+    def test_cli_hides_and_recovers_a_file(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        from PIL import Image
+        root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            Image.fromarray(photo(2)).save(tmp / "in.png")
+            (tmp / "secret.bin").write_bytes(b"\x00\xffPK\x03\x04 zip-like bytes")
+            run = lambda *args: subprocess.run([sys.executable, "-m", "hiddenink", *map(str, args)], cwd=root,
+                                               capture_output=True, text=True)
+            self.assertEqual(run("hide", tmp / "in.png", "--file", tmp / "secret.bin", tmp / "out.png",
+                                 "--password", "owl").returncode, 0)
+            self.assertEqual(run("reveal", tmp / "out.png", "--password", "owl", "--out", tmp / "back.bin").returncode, 0)
+            self.assertEqual((tmp / "back.bin").read_bytes(), (tmp / "secret.bin").read_bytes())
+            wrong = run("reveal", tmp / "out.png", "--password", "cat")
+            self.assertNotEqual(wrong.returncode, 0)
+            self.assertIn("no message found", wrong.stderr)
+            self.assertNotIn("Traceback", wrong.stderr)
+
 if __name__ == "__main__":
     unittest.main()

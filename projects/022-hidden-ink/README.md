@@ -18,7 +18,13 @@ python -m venv .venv
 .venv\Scripts\python -m hiddenink hide photo.png "meet at the old library at nine" secret.png --password owl
 .venv\Scripts\python -m hiddenink reveal secret.png --password owl
 .venv\Scripts\python -m hiddenink check secret.png
+
+# any file, not just text
+.venv\Scripts\python -m hiddenink hide photo.png --file notes.pdf secret.png --password owl
+.venv\Scripts\python -m hiddenink reveal secret.png --password owl --out notes.pdf
 ```
+
+A 1000 × 750 photo holds about 280 KB.
 
 Save as **PNG**: JPEG compression rewrites the last bits and destroys the message, so `hide` refuses `.jpg`. Run `python benchmark.py` once to train the learned detector that `check` uses.
 

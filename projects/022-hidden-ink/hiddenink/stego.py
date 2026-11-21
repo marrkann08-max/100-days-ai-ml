@@ -86,6 +86,12 @@ def hide(img, message, password="", method="replace", seed=0):
 
 
 def reveal(img, password=""):
+    """The hidden message as text."""
+    return reveal_bytes(img, password).decode("utf-8", errors="replace")
+
+
+def reveal_bytes(img, password=""):
+    """The hidden message as raw bytes (use this for hidden files)."""
     flat = img.reshape(-1)
     order = _order(flat.size, password)
     header = flat[order[:32]] & 1
@@ -93,4 +99,4 @@ def reveal(img, password=""):
     if not TAG <= length <= capacity(img) + TAG:
         raise ValueError("no message found (wrong password?)")
     bits = flat[order[32:32 + 8 * length]] & 1
-    return _open(np.packbits(bits).tobytes(), password).decode("utf-8", errors="replace")
+    return _open(np.packbits(bits).tobytes(), password)
