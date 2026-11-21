@@ -29,6 +29,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 019 | **Hand Duel** | Rock-paper-scissors with your real hand: MediaPipe landmarks and a from-scratch k-NN read your gesture, and a pattern-learning opponent beats habitual players up to 94% of the time | [Setup & source](projects/019-hand-duel) |
 | 020 | **Palette Thief** | From-scratch k-means with k-means++ in CIELAB steals a picture's palette and repaints another with it; Lab palettes look 6–15% closer to the original than RGB ones | [Setup & source](projects/020-palette-thief) |
 | 021 | **Murmur** | Boids against a hawk: a genetic algorithm evolves the flock's six rules and lifts survival on unseen hunts from 88% (hand-tuned) to 94%; you can play the hawk | [Setup & source](projects/021-murmur) |
+| 022 | **Hidden Ink** | LSB steganography with password-shuffled bits vs. a chi-square attack and a from-scratch logistic-regression steganalyser; ±1 matching blinds the classic test | [Setup & source](projects/022-hidden-ink) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -67,7 +68,8 @@ projects/
 ├── 018-ghostwriter/              character language model that writes like any text
 ├── 019-hand-duel/                webcam rock-paper-scissors against an AI that learns your habits
 ├── 020-palette-thief/            steal one picture's colours, repaint another
-└── 021-murmur/                   evolved flocking rules against a hawk
+├── 021-murmur/                   evolved flocking rules against a hawk
+└── 022-hidden-ink/               steganography and the detectors that catch it
 ```
 
 ## Running a project
