@@ -114,7 +114,7 @@ All six sit in a narrow band (μ ≈ 0.16–0.20, σ ≈ 0.016–0.026) next to 
 | 6 | lives | **annihilates** when they hit; at a 12-cell offset they graze and both carry on |
 | 5 | **dies on its own** by step 500 | (so its collisions say nothing) |
 
-The same rule decides how a creature behaves alone and in company, but you can't tell one from the other. The stability maps above explain part of it: 1, 3 and 4 sit close to the "spread" edge, so extra mass pushes them over; 6 has room on every side. Creature 5 dying alone was a surprise: the search only watched 300 steps, so a slow decay slipped through.
+The same rule decides how a creature behaves alone and in company, but you can't tell one from the other. The stability maps above explain part of it: 1, 3 and 4 sit close to the "spread" edge, so extra mass pushes them over; 6 has room on every side. Creature 5 dying alone was a surprise: the search only watched 300 steps, and it fades at about step 350. `lenia.search.lifetime()` now runs candidates for 1,500 steps before `discover.py` keeps them; the other five creatures all last at least 3,000 steps on both world sizes.
 
 ## Tests
 

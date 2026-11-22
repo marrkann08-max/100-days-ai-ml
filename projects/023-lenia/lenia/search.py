@@ -69,6 +69,21 @@ def evaluate(g, steps=300, size=96):
                    "mass": float(masses.mean()), "steadiness": float(steadiness)}
 
 
+def lifetime(rule, patch, max_steps=3000, size=96, check_every=50):
+    """Steps until the creature dies or fills the world, or None if it lasts max_steps.
+
+    The search only watches 300 steps, so a slow decay can slip through: one
+    saved creature looked perfect at 300 and was gone by 350.
+    """
+    w = World(rule, size)
+    w.place(patch)
+    for t in range(check_every, max_steps + 1, check_every):
+        w.step(check_every)
+        if w.mass() < 5 or (w.a > 0.1).mean() > 0.06:
+            return t
+    return None
+
+
 def spread_radius(w):
     """Root-mean-square distance of the mass from its centre (wrap-aware): small = one compact body."""
     c = w.centre()

@@ -65,5 +65,23 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(info["fate"], "glider")
 
 
+
+class LifetimeTests(unittest.TestCase):
+    def test_saved_creatures_last_or_are_known_to_fade(self):
+        from lenia.app import load_creatures
+        from lenia.search import lifetime
+        lives = {name: lifetime(rule, patch, max_steps=1500) for name, rule, patch in load_creatures()}
+        # creature 5 was saved before the long-run check existed; it fades at about step 350
+        self.assertIsNotNone(lives.pop("creature 5"))
+        for name, life in lives.items():
+            with self.subTest(name):
+                self.assertIsNone(life)
+
+    def test_empty_patch_dies_immediately(self):
+        import numpy as np
+        from lenia.search import lifetime
+        from lenia.world import Rule
+        self.assertEqual(lifetime(Rule(), np.zeros((20, 20)), max_steps=200), 50)
+
 if __name__ == "__main__":
     unittest.main()

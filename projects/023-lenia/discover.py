@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from lenia.search import evaluate, random_genome, search
+from lenia.search import evaluate, lifetime, random_genome, search
 from lenia.world import World
 from lenia.colours import colourise
 
@@ -28,6 +28,8 @@ def main():
     for score, info, g in found:
         if any(abs(g.rule.mu - k.rule.mu) < 0.008 and abs(g.rule.sigma - k.rule.sigma) < 0.002 for _, _, k in kept):
             continue
+        if lifetime(g.rule, g.patch, max_steps=1500) is not None:
+            continue                                  # looked alive at 300 steps but doesn't last
         kept.append((score, info, g))
         if len(kept) == 6:
             break
