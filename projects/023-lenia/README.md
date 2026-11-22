@@ -82,6 +82,25 @@ Random search finds a glider once in about fifty tries. Evolution finds them in 
 
 All six sit in a narrow band (μ ≈ 0.16–0.20, σ ≈ 0.016–0.026) next to *Orbium* (μ = 0.15, σ = 0.015), and all use three-ring kernels. Gliders live on a thin edge between dying and exploding, and the search keeps converging on that edge.
 
+### How fragile are they?
+
+`stability.py` nudges each creature's μ and σ by up to ±12% and runs it again ([table](results/stability.md)):
+
+![Fate of each creature as its rule is nudged](results/stability.png)
+
+| Creature | Still a glider |
+| --- | ---: |
+| 1 | 49% |
+| 2 | 78% |
+| 3 | 63% |
+| 4 | 37% |
+| 5 | 51% |
+| 6 | 90% |
+
+- **The edge is a diagonal.** Lowering μ or raising σ makes growth easier, and past a line the creature spreads until it fills the world. The two parameters trade off against each other, so what matters is roughly their ratio, not either one alone.
+- **Creature 6 is robust, creature 4 is fragile.** 6 survives almost every nudge; 4 sits right on the edge and spreads if μ drops even a few percent.
+- **Creature 5 is chaotic.** Its map is speckled: tiny changes flip it between gliding and dying, with no clean boundary. It's alive, but only just, and only by luck of the exact numbers.
+
 ## Tests
 
 ```powershell
