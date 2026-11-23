@@ -31,6 +31,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 021 | **Murmur** | Boids against a hawk: a genetic algorithm evolves the flock's six rules and lifts survival on unseen hunts from 88% (hand-tuned) to 94%; you can play the hawk | [Setup & source](projects/021-murmur) |
 | 022 | **Hidden Ink** | LSB steganography with password-shuffled bits vs. a chi-square attack and a from-scratch logistic-regression steganalyser; ±1 matching blinds the classic test | [Setup & source](projects/022-hidden-ink) |
 | 023 | **Lenia** | Continuous cellular automata with an evolutionary search that discovers gliding creatures (2% of random rules) and converges on the same narrow band as the known Orbium | [Setup & source](projects/023-lenia) |
+| 024 | **Gravity Well** | A leapfrog gravity sandbox plus a cross-entropy + Nelder–Mead search that rediscovers the three-body figure-eight orbit (and Kepler's scaling) from random starts | [Setup & source](projects/024-gravity-well) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -71,7 +72,8 @@ projects/
 ├── 020-palette-thief/            steal one picture's colours, repaint another
 ├── 021-murmur/                   evolved flocking rules against a hawk
 ├── 022-hidden-ink/               steganography and the detectors that catch it
-└── 023-lenia/                    smooth life with evolved gliding creatures
+├── 023-lenia/                    smooth life with evolved gliding creatures
+└── 024-gravity-well/             gravity sandbox that rediscovers the figure-eight orbit
 ```
 
 ## Running a project
