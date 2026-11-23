@@ -61,6 +61,23 @@ It's also **stable**: nudged by 10⁻⁴, every copy stays on track for the full
 
 **Limitation:** the symmetric starting line limits what the search can find. Hundreds of other periodic three-body orbits are known (Šuvakov and Dmitrašinović found 13 new families in 2013), and most need unequal speeds or no symmetry at all, which means a bigger search space.
 
+### Why leapfrog?
+
+`integrators.py` runs the figure-eight for 50 periods with three ways of stepping time ([table](results/integrators.md)):
+
+| Method | Force evaluations per step | dt | Worst energy error | Energy error at the end | Bodies' drift from start |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Euler | 1 | 0.002 | 57% | 57% | 1.74 |
+| **Leapfrog** (app) | 2 | 0.002 | 3.4 × 10⁻⁶ | **8 × 10⁻¹⁴** | 0.000 |
+| RK4 | 4 | 0.002 | 1.1 × 10⁻¹⁰ | 1.1 × 10⁻¹⁰ | 0.001 |
+| Euler | 1 | 0.01 | 690% | 690% | 305 |
+| **Leapfrog** (app) | 2 | 0.01 | 8.5 × 10⁻⁵ | 1.2 × 10⁻⁷ | 0.022 |
+| RK4 | 4 | 0.01 | 3.3 × 10⁻⁷ | 3.3 × 10⁻⁷ | 0.001 |
+
+- **Euler is useless here.** It adds energy every step, and the three bodies fly apart.
+- **RK4 is more accurate per step, but its error only grows.** Its worst error and its final error are the same number: energy leaks steadily in one direction.
+- **Leapfrog's error wobbles and comes back.** It is *symplectic*: it exactly conserves a slightly different energy, so the error swings during each orbit and returns to almost nothing (10⁻¹⁴) after a whole period. Over very long runs that bounded wobble beats a slow, steady leak, and it costs half the force evaluations of RK4. That's why every planetary simulator, and this app, uses it.
+
 ## Tests
 
 ```powershell
