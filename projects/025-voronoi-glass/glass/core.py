@@ -79,3 +79,51 @@ def flat_fill(img, labels, n):
     count = np.bincount(lab, minlength=n)[:, None]
     mean = np.stack([np.bincount(lab, flat[:, c], n) for c in range(3)], 1) / np.maximum(count, 1)
     return mean[labels]
+
+
+def cell_polygons(seeds, width, height):
+    """Exact Voronoi polygon of every seed, clipped to the picture.
+
+    Mirroring the seeds across all four edges makes every real cell finite and
+    cuts it exactly at the border, so no polygon clipping is needed.
+    """
+    from scipy.spatial import Voronoi
+    s = np.asarray(seeds, float)
+    mirrored = [s,
+                np.column_stack([-s[:, 0], s[:, 1]]), np.column_stack([2 * width - s[:, 0], s[:, 1]]),
+                np.column_stack([s[:, 0], -s[:, 1]]), np.column_stack([s[:, 0], 2 * height - s[:, 1]])]
+    vor = Voronoi(np.vstack(mirrored))
+    polygons = []
+    for i in range(len(s)):
+        region = vor.regions[vor.point_region[i]]
+        pts = vor.vertices[region]
+        centre = pts.mean(0)
+        order = np.argsort(np.arctan2(pts[:, 1] - centre[1], pts[:, 0] - centre[0]))
+        polygons.append(np.clip(pts[order], 0, [width, height]))
+    return polygons
+
+
+def to_svg(img, n=600, iters=10, weighted=True, seed=0, lead_width=2, lead="#16141a"):
+    """The stained glass as an SVG: one filled polygon per piece, outlined in lead.
+
+    Vector output stays sharp at any size, so it can be printed as a poster or
+    sent to a cutter. Colours are each cell's average, as in the PNG.
+    """
+    rng = np.random.default_rng(seed)
+    weights = detail_map(img) if weighted else np.ones(img.shape[:2])
+    seeds, labels = lloyd(initial_seeds(weights, n, rng), weights, iters)
+    h, w = labels.shape
+    colours = flat_fill(img, labels, n).reshape(-1, 3)
+    first = np.full(n, -1)
+    first[labels.ravel()[::-1]] = np.arange(h * w)[::-1]          # one pixel inside each cell
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
+             f'<rect width="{w}" height="{h}" fill="{lead}"/>',
+             f'<g stroke="{lead}" stroke-width="{lead_width}" stroke-linejoin="round">']
+    for i, poly in enumerate(cell_polygons(seeds, w, h)):
+        if first[i] < 0:
+            continue                                               # a seed that owns no pixel
+        r, g, b = (np.clip(colours[first[i]], 0, 1) * 255).astype(int)
+        d = " ".join(f"{x:.1f},{y:.1f}" for x, y in poly)
+        parts.append(f'<polygon points="{d}" fill="#{r:02x}{g:02x}{b:02x}"/>')
+    parts += ["</g>", "</svg>"]
+    return "\n".join(parts)

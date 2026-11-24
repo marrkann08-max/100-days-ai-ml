@@ -39,5 +39,25 @@ class GlassTests(unittest.TestCase):
         self.assertLessEqual(labels.max(), 79)
 
 
+
+class SvgTests(unittest.TestCase):
+    def test_polygons_tile_the_picture(self):
+        from glass.core import cell_polygons
+        rng = np.random.default_rng(0)
+        seeds = rng.random((60, 2)) * [120, 80]
+        polys = cell_polygons(seeds, 120, 80)
+        area = sum(0.5 * abs(np.dot(p[:, 0], np.roll(p[:, 1], 1)) - np.dot(p[:, 1], np.roll(p[:, 0], 1))) for p in polys)
+        self.assertAlmostEqual(area, 120 * 80, delta=1e-6 * 120 * 80)
+
+    def test_svg_has_one_piece_per_cell(self):
+        import xml.etree.ElementTree as ET
+        from glass.core import to_svg
+        img = np.random.default_rng(1).random((60, 90, 3))
+        root = ET.fromstring(to_svg(img, n=40, iters=3))
+        pieces = root.findall(".//{http://www.w3.org/2000/svg}polygon")
+        self.assertGreaterEqual(len(pieces), 38)
+        self.assertLessEqual(len(pieces), 40)
+        self.assertEqual(root.get("viewBox"), "0 0 90 60")
+
 if __name__ == "__main__":
     unittest.main()

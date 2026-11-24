@@ -24,6 +24,8 @@ python -m venv .venv
 | `--uniform` | off | Even pieces everywhere, ignoring detail |
 | `--max-size` | 900 | Shrink large photos to this many pixels across first |
 
+Name the output `something.svg` to get **vector** glass: one polygon per piece, computed exactly from the Voronoi diagram of the final seeds (mirrored across the edges so border cells are cut cleanly). It stays sharp at any size, so it can be printed as a poster or sent to a vinyl or laser cutter.
+
 ## How it works
 
 1. **Detail map.** Edge strength (Sobel filter), blurred, with a small floor so flat sky still gets some pieces.

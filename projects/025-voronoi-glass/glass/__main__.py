@@ -1,6 +1,7 @@
 """Voronoi Glass command line.
 
     python -m glass photo.jpg glass.png --cells 900 --lead 2
+    python -m glass photo.jpg glass.svg          # vector output: sharp at any size, ready to print or cut
     python -m glass --demo                       # render the three built-in scenes to demo/
 """
 import argparse
@@ -9,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .core import stained_glass
+from .core import stained_glass, to_svg
 from .scenes import SCENES
 
 
@@ -38,8 +39,12 @@ def main():
         ap.error("give an image, or --demo")
     img = Image.open(a.image).convert("RGB")
     img.thumbnail((a.max_size, a.max_size))
-    out, _ = stained_glass(np.asarray(img, float) / 255, a.cells, weighted=not a.uniform, lead_width=a.lead)
-    save(out, a.out)
+    pixels = np.asarray(img, float) / 255
+    if a.out.lower().endswith(".svg"):
+        Path(a.out).write_text(to_svg(pixels, a.cells, weighted=not a.uniform, lead_width=a.lead), encoding="utf-8")
+    else:
+        out, _ = stained_glass(pixels, a.cells, weighted=not a.uniform, lead_width=a.lead)
+        save(out, a.out)
     print("wrote", a.out)
 
 
