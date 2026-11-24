@@ -32,6 +32,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 022 | **Hidden Ink** | LSB steganography with password-shuffled bits vs. a chi-square attack and a from-scratch logistic-regression steganalyser; ±1 matching blinds the classic test | [Setup & source](projects/022-hidden-ink) |
 | 023 | **Lenia** | Continuous cellular automata with an evolutionary search that discovers gliding creatures (2% of random rules) and converges on the same narrow band as the known Orbium | [Setup & source](projects/023-lenia) |
 | 024 | **Gravity Well** | A leapfrog gravity sandbox plus a cross-entropy + Nelder–Mead search that rediscovers the three-body figure-eight orbit (and Kepler's scaling) from random starts | [Setup & source](projects/024-gravity-well) |
+| 025 | **Voronoi Glass** | Photos into stained glass with detail-weighted Lloyd relaxation (k-means on pixel positions); measured honestly: rounder cells look better but fit the picture worse | [Setup & source](projects/025-voronoi-glass) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -73,7 +74,8 @@ projects/
 ├── 021-murmur/                   evolved flocking rules against a hawk
 ├── 022-hidden-ink/               steganography and the detectors that catch it
 ├── 023-lenia/                    smooth life with evolved gliding creatures
-└── 024-gravity-well/             gravity sandbox that rediscovers the figure-eight orbit
+├── 024-gravity-well/             gravity sandbox that rediscovers the figure-eight orbit
+└── 025-voronoi-glass/            stained glass from photos via weighted Lloyd relaxation
 ```
 
 ## Running a project
