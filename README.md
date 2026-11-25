@@ -33,6 +33,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 023 | **Lenia** | Continuous cellular automata with an evolutionary search that discovers gliding creatures (2% of random rules) and converges on the same narrow band as the known Orbium | [Setup & source](projects/023-lenia) |
 | 024 | **Gravity Well** | A leapfrog gravity sandbox plus a cross-entropy + Nelder–Mead search that rediscovers the three-body figure-eight orbit (and Kepler's scaling) from random starts | [Setup & source](projects/024-gravity-well) |
 | 025 | **Voronoi Glass** | Photos into stained glass with detail-weighted Lloyd relaxation (k-means on pixel positions); measured honestly: rounder cells look better but fit the picture worse | [Setup & source](projects/025-voronoi-glass) |
+| 026 | **Anomaly Watch** | From-scratch PCA learns what normal looks like on a camera and flags what it can't rebuild: catches a visitor standing still with no false alarms from flickering light or a lamp, where frame differencing and background subtraction fail | [Setup & source](projects/026-anomaly-watch) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -75,7 +76,8 @@ projects/
 ├── 022-hidden-ink/               steganography and the detectors that catch it
 ├── 023-lenia/                    smooth life with evolved gliding creatures
 ├── 024-gravity-well/             gravity sandbox that rediscovers the figure-eight orbit
-└── 025-voronoi-glass/            stained glass from photos via weighted Lloyd relaxation
+├── 025-voronoi-glass/            stained glass from photos via weighted Lloyd relaxation
+└── 026-anomaly-watch/            PCA anomaly detection on a camera feed
 ```
 
 ## Running a project
