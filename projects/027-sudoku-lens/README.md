@@ -56,6 +56,21 @@ The first run trains the digit reader (about 20 s) and caches it in `models/`.
 
 The photos are synthetic. Real photos add glare, shadows, curled paper and handwriting in some cells, so expect it to be less reliable on those.
 
+### How hard does the solver work?
+
+`difficulty.py` counts the solver's guesses (cells where more than one digit was still possible) and dead ends (backtracks) ([table](results/difficulty.md)):
+
+| Puzzles | Clues | Solved without guessing | Guesses | Time |
+| --- | ---: | ---: | ---: | ---: |
+| generated | 45 | 100% | 0 | 1 ms |
+| generated | 35 | 70% | 0.7 | 3 ms |
+| generated | 30 | 35% | 3.6 | 7 ms |
+| generated | 26 | 0% | 39 | 26 ms |
+| generated | 25 | 0% | 43 | 61 ms |
+| Arto Inkala's "world's hardest" (2012) | 21 | no | **1,799** | 2.6 s |
+
+Filling the most constrained cell first means easy puzzles never need a guess: every step is forced. Below about 30 clues forced moves run out and it has to try digits and back out. Inkala's puzzle was designed so that simple logic stalls almost immediately, and it takes this solver nearly 1,800 guesses. Photos of newspaper puzzles fall in the 25–35 clue range, so the solve step is never the slow part of reading a photo.
+
 ## Tests
 
 ```powershell
