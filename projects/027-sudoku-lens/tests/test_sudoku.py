@@ -96,5 +96,22 @@ class HintTests(unittest.TestCase):
         from sudoku.solver import generate, hint
         self.assertIsNone(hint(generate(1)[1]))
 
+
+class ConflictTests(unittest.TestCase):
+    def test_finds_every_clash(self):
+        from sudoku.solver import conflicts, generate
+        _, full = generate(5)
+        self.assertEqual(conflicts(full), [])
+        bad = full.copy()
+        bad[4, 4] = bad[4, 0]                      # same digit twice in row 5 (and its column/box may clash too)
+        found = conflicts(bad)
+        self.assertIn(("row", 5, int(bad[4, 0])), found)
+        self.assertTrue(any(kind == "column" and number == 5 for kind, number, _ in found))
+
+    def test_empty_cells_are_not_clashes(self):
+        import numpy as np
+        from sudoku.solver import conflicts
+        self.assertEqual(conflicts(np.zeros((9, 9), int)), [])
+
 if __name__ == "__main__":
     unittest.main()

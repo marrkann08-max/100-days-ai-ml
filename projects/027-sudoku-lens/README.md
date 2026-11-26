@@ -66,6 +66,19 @@ hint: row 2, column 1 can only be 7: every other digit is already in its row, co
 
 `solver.hint()` looks for the two techniques people learn first: a **naked single** (a cell where only one digit fits) and a **hidden single** (a digit with only one possible cell in a row, column or box). A test plays generated 36-clue puzzles to the end using nothing but hints, checking every hint against the real solution. Hard puzzles eventually run out of singles, and the hint says so instead of guessing.
 
+### When the reading can't be repaired
+
+If the repair step can't find a version of the grid with exactly one solution, `solver.conflicts()` lists every digit that appears twice and where, and the command line prints them:
+
+```
+the grid as read breaks the rules, even after trying to repair it:
+  5 appears twice in row 6
+  5 appears twice in box 4
+one of those digits was probably misread: check that part of the photo for glare or shadow
+```
+
+That turns "it didn't work" into "look at row 6, on the left", which is usually a shadow or a fold. (Example from a generated puzzle with one digit deliberately misread.)
+
 ### How hard does the solver work?
 
 `difficulty.py` counts the solver's guesses (cells where more than one digit was still possible) and dead ends (backtracks) ([table](results/difficulty.md)):

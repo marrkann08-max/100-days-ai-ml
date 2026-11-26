@@ -23,6 +23,21 @@ def valid(grid):
     return True
 
 
+def conflicts(grid):
+    """Every repeated digit, as (unit kind, unit number 1-9, digit), e.g. ("row", 4, 7).
+
+    valid() only says yes or no; this says where to look on the paper.
+    """
+    grid = np.asarray(grid, int)
+    units = [("row", i + 1, grid[i]) for i in range(9)] + [("column", i + 1, grid[:, i]) for i in range(9)] + \
+            [("box", 3 * (r // 3) + c // 3 + 1, grid[r:r + 3, c:c + 3].ravel()) for r in (0, 3, 6) for c in (0, 3, 6)]
+    out = []
+    for kind, number, values in units:
+        counts = np.bincount(values[values > 0], minlength=10)
+        out += [(kind, number, int(d)) for d in np.flatnonzero(counts > 1)]
+    return out
+
+
 def solve(grid, limit=2, stats=None):
     """Returns (solution or None, number of solutions found up to `limit`).
 

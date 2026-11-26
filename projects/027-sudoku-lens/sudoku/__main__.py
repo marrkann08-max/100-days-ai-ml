@@ -13,7 +13,7 @@ import numpy as np
 
 from .photo import TEST_FONTS, photograph
 from .reader import draw_solution, load_model, read_and_repair
-from .solver import generate, hint
+from .solver import conflicts, generate, hint
 
 warnings.filterwarnings("ignore")
 
@@ -33,7 +33,14 @@ def solve_photo(gray, model, hint_only=False):
     for r, c, was, now in fixes:
         print(f"  fixed row {r + 1}, column {c + 1}: read {was}, but the puzzle only works with {now}")
     if sol is None:
-        print("\nthe grid as read has no unique solution: check the photo (glare, cut-off edges?)")
+        clashes = conflicts(g)
+        if clashes:
+            print("\nthe grid as read breaks the rules, even after trying to repair it:")
+            for kind, number, digit in clashes[:6]:
+                print(f"  {digit} appears twice in {kind} {number}")
+            print("one of those digits was probably misread: check that part of the photo for glare or shadow")
+        else:
+            print("\nthe grid as read has no unique solution: check the photo (glare, cut-off edges?)")
         return None
     if hint_only:
         h = hint(g)
