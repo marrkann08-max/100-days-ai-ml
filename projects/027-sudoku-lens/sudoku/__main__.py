@@ -1,6 +1,7 @@
 """Sudoku Lens.
 
     python -m sudoku photo.jpg            read and solve a photo of a printed sudoku (writes solved.png)
+    python -m sudoku photo.jpg --hint     don't spoil it: just the next logical step, and why
     python -m sudoku --demo               make a synthetic photo, read it, solve it, show it
     python -m sudoku --camera             live: hold a printed sudoku up to the webcam, press space
 """
@@ -12,7 +13,7 @@ import numpy as np
 
 from .photo import TEST_FONTS, photograph
 from .reader import draw_solution, load_model, read_and_repair
-from .solver import generate
+from .solver import generate, hint
 
 warnings.filterwarnings("ignore")
 
@@ -22,7 +23,7 @@ def show_grid(g):
         print(" ".join(str(d) if d else "." for d in g[r]) if r % 3 else "\n" + " ".join(str(d) if d else "." for d in g[r]))
 
 
-def solve_photo(gray, model):
+def solve_photo(gray, model, hint_only=False):
     g, sol, m, fixes = read_and_repair(gray, model)
     if g is None:
         print("couldn't find a sudoku grid in the picture")
@@ -34,6 +35,10 @@ def solve_photo(gray, model):
     if sol is None:
         print("\nthe grid as read has no unique solution: check the photo (glare, cut-off edges?)")
         return None
+    if hint_only:
+        h = hint(g)
+        print("\nhint: " + (h[3] if h else "no simple single left; this puzzle needs harder techniques here"))
+        return None
     return draw_solution(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), g, sol, m)
 
 
@@ -42,6 +47,7 @@ def main():
     ap.add_argument("image", nargs="?")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--camera", action="store_true")
+    ap.add_argument("--hint", action="store_true", help="show only the next logical step, not the solution")
     a = ap.parse_args()
     model = load_model()
     if a.demo:
@@ -72,7 +78,7 @@ def main():
         gray = cv2.imread(a.image, cv2.IMREAD_GRAYSCALE)
         if gray is None:
             raise SystemExit(f"can't open {a.image}")
-        out = solve_photo(gray, model)
+        out = solve_photo(gray, model, hint_only=a.hint)
         if out is not None:
             cv2.imwrite("solved.png", out)
             print("\nwrote solved.png")

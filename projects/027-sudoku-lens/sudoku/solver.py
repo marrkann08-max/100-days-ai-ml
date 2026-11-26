@@ -87,3 +87,32 @@ def generate(seed, clues=30):
         if solve(puzzle)[1] != 1:
             puzzle[r, c] = keep
     return puzzle, full
+
+
+def hint(grid):
+    """The next move a person could make by pure logic, with the reason, or None.
+
+    Tries the two techniques most people learn first:
+      naked single  - a cell where only one digit fits
+      hidden single - a digit that fits in only one cell of a row, column or box
+    Returns (row, col, digit, explanation) with 0-based row and column.
+    """
+    grid = np.asarray(grid, int)
+    empty = [(r, c) for r in range(9) for c in range(9) if grid[r, c] == 0]
+    options = {(r, c): candidates(grid, r, c) for r, c in empty}
+    for (r, c), o in options.items():
+        if len(o) == 1:
+            return r, c, o[0], (f"row {r + 1}, column {c + 1} can only be {o[0]}: "
+                                f"every other digit is already in its row, column or box")
+    units = [("row", r + 1, [(r, c) for c in range(9)]) for r in range(9)] + \
+            [("column", c + 1, [(r, c) for r in range(9)]) for c in range(9)] + \
+            [("box", 3 * br + bc + 1, [(3 * br + i, 3 * bc + j) for i in range(3) for j in range(3)])
+             for br in range(3) for bc in range(3)]
+    for kind, number, cells in units:
+        for d in range(1, 10):
+            spots = [cell for cell in cells if d in options.get(cell, ())]
+            if len(spots) == 1:
+                r, c = spots[0]
+                return r, c, d, (f"{d} has only one place left in {kind} {number}: "
+                                 f"row {r + 1}, column {c + 1}")
+    return None

@@ -68,5 +68,33 @@ class SolverStatsTests(unittest.TestCase):
         solve(np.zeros((9, 9), int), limit=1, stats=stats)
         self.assertGreater(stats["guesses"], 0)
 
+
+class HintTests(unittest.TestCase):
+    def test_hints_are_always_correct_and_finish_easy_puzzles(self):
+        from sudoku.solver import generate, hint
+        puzzle, full = generate(11, clues=36)
+        g = puzzle.copy()
+        while (g == 0).any():
+            h = hint(g)
+            if h is None:
+                break
+            r, c, d, why = h
+            self.assertEqual(d, full[r, c], why)
+            g[r, c] = d
+        self.assertTrue((g == full).all())
+
+    def test_naked_single_is_explained(self):
+        import numpy as np
+        from sudoku.solver import hint
+        g = np.zeros((9, 9), int)
+        g[0, :8] = [1, 2, 3, 4, 5, 6, 7, 8]
+        r, c, d, why = hint(g)
+        self.assertEqual((r, c, d), (0, 8, 9))
+        self.assertIn("can only be 9", why)
+
+    def test_no_hint_on_a_full_grid(self):
+        from sudoku.solver import generate, hint
+        self.assertIsNone(hint(generate(1)[1]))
+
 if __name__ == "__main__":
     unittest.main()

@@ -56,6 +56,16 @@ The first run trains the digit reader (about 20 s) and caches it in `models/`.
 
 The photos are synthetic. Real photos add glare, shadows, curled paper and handwriting in some cells, so expect it to be less reliable on those.
 
+### Hints instead of answers
+
+`python -m sudoku photo.jpg --hint` reads the photo but only tells you the next move a person could find, and why:
+
+```
+hint: row 2, column 1 can only be 7: every other digit is already in its row, column or box
+```
+
+`solver.hint()` looks for the two techniques people learn first: a **naked single** (a cell where only one digit fits) and a **hidden single** (a digit with only one possible cell in a row, column or box). A test plays generated 36-clue puzzles to the end using nothing but hints, checking every hint against the real solution. Hard puzzles eventually run out of singles, and the hint says so instead of guessing.
+
 ### How hard does the solver work?
 
 `difficulty.py` counts the solver's guesses (cells where more than one digit was still possible) and dead ends (backtracks) ([table](results/difficulty.md)):
