@@ -23,14 +23,22 @@ def valid(grid):
     return True
 
 
-def solve(grid, limit=2):
-    """Returns (solution or None, number of solutions found up to `limit`)."""
+def solve(grid, limit=2, stats=None):
+    """Returns (solution or None, number of solutions found up to `limit`).
+
+    Pass a dict as `stats` to see how hard it worked: `guesses` counts cells
+    where it had to try more than one digit, `dead_ends` counts backtracks.
+    """
     grid = np.array(grid, int)
+    if stats is None:
+        stats = {}
+    stats.update(guesses=0, dead_ends=0, nodes=0)
     if not valid(grid):
         return None, 0
     found = []
 
     def search(g):
+        stats["nodes"] += 1
         empty = [(r, c) for r in range(9) for c in range(9) if g[r, c] == 0]
         if not empty:
             found.append(g.copy())
@@ -39,12 +47,15 @@ def solve(grid, limit=2):
         for r, c in empty:
             o = candidates(g, r, c)
             if not o:
+                stats["dead_ends"] += 1
                 return False
             if opts is None or len(o) < len(opts):
                 best, opts = (r, c), o
                 if len(o) == 1:
                     break
         r, c = best
+        if len(opts) > 1:
+            stats["guesses"] += 1
         for d in opts:
             g[r, c] = d
             if search(g):

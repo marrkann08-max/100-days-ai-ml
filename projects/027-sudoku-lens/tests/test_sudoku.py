@@ -49,5 +49,24 @@ class ReaderTests(unittest.TestCase):
         self.assertGreaterEqual(ok, 3)
 
 
+
+class SolverStatsTests(unittest.TestCase):
+    def test_easy_puzzle_needs_no_guesses(self):
+        from sudoku.solver import generate, solve
+        puzzle, full = generate(3, clues=45)
+        stats = {}
+        sol, count = solve(puzzle, stats=stats)
+        self.assertEqual(count, 1)
+        self.assertTrue((sol == full).all())
+        self.assertEqual(stats["guesses"], 0)
+        self.assertEqual(stats["nodes"], (puzzle == 0).sum() + 1)
+
+    def test_empty_grid_has_to_guess(self):
+        import numpy as np
+        from sudoku.solver import solve
+        stats = {}
+        solve(np.zeros((9, 9), int), limit=1, stats=stats)
+        self.assertGreater(stats["guesses"], 0)
+
 if __name__ == "__main__":
     unittest.main()
