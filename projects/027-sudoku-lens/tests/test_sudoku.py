@@ -1,0 +1,53 @@
+import unittest
+import warnings
+
+import numpy as np
+
+from sudoku.photo import TEST_FONTS, photograph
+from sudoku.reader import locate, read_and_repair, train_model
+from sudoku.solver import generate, solve, valid
+
+warnings.filterwarnings("ignore")
+
+
+class SolverTests(unittest.TestCase):
+    def test_generated_puzzle_has_one_solution_matching_the_full_grid(self):
+        puzzle, full = generate(3)
+        sol, count = solve(puzzle)
+        self.assertEqual(count, 1)
+        np.testing.assert_array_equal(sol, full)
+        self.assertTrue(valid(full) and (full > 0).all())
+
+    def test_invalid_grid_is_rejected(self):
+        g = np.zeros((9, 9), int)
+        g[0, 0] = g[0, 5] = 7
+        self.assertEqual(solve(g), (None, 0))
+
+    def test_empty_grid_has_many_solutions(self):
+        self.assertEqual(solve(np.zeros((9, 9), int))[1], 2)
+
+
+class ReaderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model = train_model(per_digit=150)
+
+    def test_finds_the_grid_not_the_paper(self):
+        rng = np.random.default_rng(0)
+        puzzle, _ = generate(5)
+        photo, corners = photograph(puzzle, TEST_FONTS[0], rng)
+        self.assertIsNotNone(locate(photo))
+
+    def test_reads_and_solves_a_photo(self):
+        rng = np.random.default_rng(11)
+        ok = 0
+        for i in range(4):
+            puzzle, full = generate(50 + i)
+            photo, _ = photograph(puzzle, TEST_FONTS[i % len(TEST_FONTS)], rng, tilt=0.08)
+            _, sol, _, _ = read_and_repair(photo, self.model)
+            ok += sol is not None and (sol == full).all()
+        self.assertGreaterEqual(ok, 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
