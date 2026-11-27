@@ -45,5 +45,23 @@ class DiffusionTests(unittest.TestCase):
         self.assertEqual(sample_ddim(model, 10, steps=5).shape, (10, 2))
 
 
+
+class ScheduleTests(unittest.TestCase):
+    def test_both_schedules_add_noise_steadily(self):
+        from tinydiff.model import schedule
+        for kind in ("linear", "cosine"):
+            with self.subTest(kind):
+                betas, alphas, abar = schedule(kind=kind)
+                self.assertEqual(len(abar), 100)
+                self.assertGreater(float(abar[0]), 0.99)
+                self.assertTrue(bool((abar[1:] < abar[:-1]).all()))
+                self.assertTrue(bool(((betas > 0) & (betas < 1)).all()))
+
+    def test_only_cosine_ends_at_pure_noise(self):
+        from tinydiff.model import schedule
+        # sqrt(abar) is the share of the original point left at the last step
+        self.assertLess(float(schedule(kind="cosine")[2][-1]) ** 0.5, 0.01)
+        self.assertGreater(float(schedule(kind="linear")[2][-1]) ** 0.5, 0.25)    # the original schedule leaves 28%
+
 if __name__ == "__main__":
     unittest.main()

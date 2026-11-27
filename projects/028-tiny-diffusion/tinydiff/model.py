@@ -21,7 +21,23 @@ from torch import nn
 T = 100
 
 
-def schedule(T=T):
+def schedule(T=T, kind="linear"):
+    """Noise levels for each step.
+
+    linear - betas rise evenly (the original DDPM recipe)
+    cosine - abar follows a cosine curve (Nichol & Dhariwal, 2021), which spends
+             more steps at low noise, where fine detail is decided
+    """
+    if kind == "cosine":
+        s = 0.008
+        steps = torch.arange(T + 1, dtype=torch.float64) / T
+        f = torch.cos((steps + s) / (1 + s) * math.pi / 2) ** 2
+        abar = (f[1:] / f[0]).float()
+        betas = (1 - abar / torch.cat([torch.ones(1), abar[:-1]])).clamp(max=0.999)
+        alphas = 1 - betas
+        return betas, alphas, torch.cumprod(alphas, 0)
+    if kind != "linear":
+        raise ValueError(kind)
     betas = torch.linspace(1e-4, 0.05, T)
     alphas = 1 - betas
     abar = torch.cumprod(alphas, 0)
@@ -44,9 +60,10 @@ class Denoiser(nn.Module):
     (like three close rings); Fourier features let them represent it.
     """
 
-    def __init__(self, hidden=128, fourier=True):
+    def __init__(self, hidden=128, fourier=True, schedule_kind="linear"):
         super().__init__()
         self.fourier = fourier
+        self.schedule_kind = schedule_kind        # samplers must use the schedule the model was trained with
         self.register_buffer("freqs", 2.0 ** torch.arange(4))
         extra = 16 if fourier else 0
         self.net = nn.Sequential(nn.Linear(2 + extra + 32, hidden), nn.SiLU(), nn.Linear(hidden, hidden), nn.SiLU(),
@@ -65,13 +82,13 @@ def noisy(x0, t, abar, noise):
     return a.sqrt() * x0 + (1 - a).sqrt() * noise
 
 
-def train(data, iters=4000, batch=512, lr=2e-3, seed=0, log_every=500, log=print, fourier=True):
+def train(data, iters=4000, batch=512, lr=2e-3, seed=0, log_every=500, log=print, fourier=True, schedule_kind="linear"):
     torch.manual_seed(seed)
     data = torch.as_tensor(data)
-    model = Denoiser(fourier=fourier)
+    model = Denoiser(fourier=fourier, schedule_kind=schedule_kind)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, iters)
-    _, _, abar = schedule()
+    _, _, abar = schedule(kind=schedule_kind)
     losses = []
     for it in range(iters):
         x0 = data[torch.randint(len(data), (batch,))]
@@ -92,7 +109,7 @@ def train(data, iters=4000, batch=512, lr=2e-3, seed=0, log_every=500, log=print
 def sample_ddpm(model, n, seed=0, keep_every=None):
     """Full 100-step reverse process. Returns final points (and snapshots if keep_every)."""
     g = torch.Generator().manual_seed(seed)
-    betas, alphas, abar = schedule()
+    betas, alphas, abar = schedule(kind=getattr(model, "schedule_kind", "linear"))
     x = torch.randn(n, 2, generator=g)
     snaps = [x.clone()]
     for t in range(T - 1, -1, -1):
@@ -109,7 +126,7 @@ def sample_ddpm(model, n, seed=0, keep_every=None):
 def sample_ddim(model, n, steps=20, seed=0):
     """Deterministic DDIM sampling with fewer steps (Song et al., 2021)."""
     g = torch.Generator().manual_seed(seed)
-    _, _, abar = schedule()
+    _, _, abar = schedule(kind=getattr(model, "schedule_kind", "linear"))
     ts = torch.linspace(T - 1, 0, steps).long()
     x = torch.randn(n, 2, generator=g)
     for i, t in enumerate(ts):
