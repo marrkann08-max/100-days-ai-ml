@@ -1,0 +1,130 @@
+"""A denoising diffusion model (DDPM, Ho et al. 2020), written out for 2D points.
+
+Forward process (fixed, no learning): over T = 100 steps, add a little Gaussian
+noise each step until the shape is pure noise. Thanks to a closed form, a
+point at any step t can be made in one go:
+
+    x_t = sqrt(abar_t) * x_0 + sqrt(1 - abar_t) * noise
+
+Training: pick a real point x_0, a random step t and random noise; make x_t;
+ask a small network to guess the noise from (x_t, t). Loss = squared error.
+
+Sampling: start from pure noise and walk back from t = T to 0, each step
+removing the noise the network predicts (and adding back a little fresh noise,
+except at the last step). DDIM sampling skips steps for a faster, deterministic walk.
+"""
+import math
+
+import torch
+from torch import nn
+
+T = 100
+
+
+def schedule(T=T):
+    betas = torch.linspace(1e-4, 0.05, T)
+    alphas = 1 - betas
+    abar = torch.cumprod(alphas, 0)
+    return betas, alphas, abar
+
+
+def time_embedding(t, dim=32):
+    """Sinusoidal embedding of the step number, like transformer position encodings."""
+    half = dim // 2
+    freqs = torch.exp(-math.log(1000) * torch.arange(half) / half)
+    ang = t.float()[:, None] * freqs[None]
+    return torch.cat([torch.sin(ang), torch.cos(ang)], 1)
+
+
+class Denoiser(nn.Module):
+    """MLP that guesses the noise from (noisy point, step).
+
+    With fourier=True the point is also given as sin/cos at 4 frequencies. Plain
+    MLPs are biased towards smooth functions and blur fine, repeating detail
+    (like three close rings); Fourier features let them represent it.
+    """
+
+    def __init__(self, hidden=128, fourier=True):
+        super().__init__()
+        self.fourier = fourier
+        self.register_buffer("freqs", 2.0 ** torch.arange(4))
+        extra = 16 if fourier else 0
+        self.net = nn.Sequential(nn.Linear(2 + extra + 32, hidden), nn.SiLU(), nn.Linear(hidden, hidden), nn.SiLU(),
+                                 nn.Linear(hidden, hidden), nn.SiLU(), nn.Linear(hidden, 2))
+
+    def forward(self, x, t):
+        parts = [x]
+        if self.fourier:
+            a = x[..., None] * self.freqs
+            parts += [torch.sin(a).flatten(1), torch.cos(a).flatten(1)]
+        return self.net(torch.cat(parts + [time_embedding(t)], 1))
+
+
+def noisy(x0, t, abar, noise):
+    a = abar[t][:, None]
+    return a.sqrt() * x0 + (1 - a).sqrt() * noise
+
+
+def train(data, iters=4000, batch=512, lr=2e-3, seed=0, log_every=500, log=print, fourier=True):
+    torch.manual_seed(seed)
+    data = torch.as_tensor(data)
+    model = Denoiser(fourier=fourier)
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, iters)
+    _, _, abar = schedule()
+    losses = []
+    for it in range(iters):
+        x0 = data[torch.randint(len(data), (batch,))]
+        t = torch.randint(0, T, (batch,))
+        noise = torch.randn_like(x0)
+        loss = ((model(noisy(x0, t, abar, noise), t) - noise) ** 2).mean()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        sched.step()
+        losses.append(loss.item())
+        if log and (it % log_every == 0 or it == iters - 1):
+            log(f"iter {it:5d}  loss {loss.item():.4f}")
+    return model, losses
+
+
+@torch.no_grad()
+def sample_ddpm(model, n, seed=0, keep_every=None):
+    """Full 100-step reverse process. Returns final points (and snapshots if keep_every)."""
+    g = torch.Generator().manual_seed(seed)
+    betas, alphas, abar = schedule()
+    x = torch.randn(n, 2, generator=g)
+    snaps = [x.clone()]
+    for t in range(T - 1, -1, -1):
+        tt = torch.full((n,), t)
+        eps = model(x, tt)
+        mean = (x - betas[t] / (1 - abar[t]).sqrt() * eps) / alphas[t].sqrt()
+        x = mean + (betas[t].sqrt() * torch.randn(n, 2, generator=g) if t > 0 else 0)
+        if keep_every and t % keep_every == 0:
+            snaps.append(x.clone())
+    return (x, snaps) if keep_every else x
+
+
+@torch.no_grad()
+def sample_ddim(model, n, steps=20, seed=0):
+    """Deterministic DDIM sampling with fewer steps (Song et al., 2021)."""
+    g = torch.Generator().manual_seed(seed)
+    _, _, abar = schedule()
+    ts = torch.linspace(T - 1, 0, steps).long()
+    x = torch.randn(n, 2, generator=g)
+    for i, t in enumerate(ts):
+        eps = model(x, torch.full((n,), int(t)))
+        x0 = (x - (1 - abar[t]).sqrt() * eps) / abar[t].sqrt()
+        a_next = abar[ts[i + 1]] if i + 1 < len(ts) else torch.tensor(1.0)
+        x = a_next.sqrt() * x0 + (1 - a_next).sqrt() * eps
+    return x
+
+
+def mmd(a, b, scale=0.2):
+    """Maximum mean discrepancy with a Gaussian kernel: 0 when two point clouds match in distribution."""
+    a, b = torch.as_tensor(a), torch.as_tensor(b)
+
+    def k(x, y):
+        return torch.exp(-torch.cdist(x, y) ** 2 / (2 * scale ** 2)).mean()
+
+    return float(k(a, a) + k(b, b) - 2 * k(a, b))

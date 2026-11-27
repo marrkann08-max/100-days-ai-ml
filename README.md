@@ -35,6 +35,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 025 | **Voronoi Glass** | Photos into stained glass with detail-weighted Lloyd relaxation (k-means on pixel positions); measured honestly: rounder cells look better but fit the picture worse | [Setup & source](projects/025-voronoi-glass) |
 | 026 | **Anomaly Watch** | From-scratch PCA learns what normal looks like on a camera and flags what it can't rebuild: catches a visitor standing still with no false alarms from flickering light or a lamp, where frame differencing and background subtraction fail | [Setup & source](projects/026-anomaly-watch) |
 | 027 | **Sudoku Lens** | Photo to solved sudoku: OpenCV grid finding and two-pass perspective correction, an MLP digit reader trained only on rendered fonts, and sudoku's own rules repairing misreads (solve rate up to 88% on unseen fonts) | [Setup & source](projects/027-sudoku-lens) |
+| 028 | **Tiny Diffusion** | A from-scratch DDPM with DDIM sampling turns 2D noise into spirals, moons and hearts (or a shape you draw); Fourier input features bring samples to within a hair of real data | [Setup & source](projects/028-tiny-diffusion) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -79,7 +80,8 @@ projects/
 ├── 024-gravity-well/             gravity sandbox that rediscovers the figure-eight orbit
 ├── 025-voronoi-glass/            stained glass from photos via weighted Lloyd relaxation
 ├── 026-anomaly-watch/            PCA anomaly detection on a camera feed
-└── 027-sudoku-lens/              reads and solves a photographed sudoku
+├── 027-sudoku-lens/              reads and solves a photographed sudoku
+└── 028-tiny-diffusion/           diffusion model from noise to shape, in 2D
 ```
 
 ## Running a project

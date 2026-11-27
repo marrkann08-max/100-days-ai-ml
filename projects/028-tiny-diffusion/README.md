@@ -1,0 +1,65 @@
+# Day 028 — Tiny Diffusion
+
+Image generators like Stable Diffusion start from pure static and remove noise step by step until a picture appears. Tiny Diffusion is the same algorithm in 2D: thousands of points start as a random cloud and, over 100 small steps, flow into a spiral, a heart or two interlocking moons. You can draw your own shape, and it learns to generate that in about ten seconds.
+
+It's a from-scratch **DDPM** (Ho et al., 2020) with **DDIM** fast sampling (Song et al., 2021), in about 150 lines of PyTorch.
+
+![Each row: 2,000 points of pure noise (left) turned into the target shape over 100 denoising steps](assets/preview.png)
+
+## Run it
+
+Python 3.11 or newer, CPU is fine. Tested on Windows 11 with Python 3.14.5.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m tinydiff
+```
+
+Trained models for the four shapes are in `models/` (150 KB each). `python benchmark.py` retrains them (about 4 minutes). After setup, Windows users can also double-click `run.cmd`.
+
+| Key | Action |
+| --- | --- |
+| 1–4 | Spiral, moons, heart, rings |
+| Space | Generate again from new noise |
+| Drag | Draw your own shape (several strokes are fine) |
+| Enter | Learn your drawing (~10 s), then generate it |
+| C | Clear the drawing |
+
+## How it works
+
+**Forward process (no learning).** Take a real point and add a little Gaussian noise, 100 times, with the noise growing per step (β from 0.0001 to 0.05). After 100 steps the shape is gone. There's a shortcut to any step *t*:
+
+```
+x_t = √ᾱ_t · x₀ + √(1 − ᾱ_t) · ε        ε ~ N(0, I),   ᾱ_t = ∏(1 − β)
+```
+
+**Training.** Pick a real point, a random step *t* and random noise ε, make *x_t*, and train a network to predict ε from (*x_t*, *t*). The loss is plain squared error. That's the whole training loop: 5,000 batches of 512 points, about 25 seconds on a laptop CPU.
+
+**The network.** An MLP with 3 hidden layers of 128 units and SiLU activations. Its input is the noisy point, the step number as a 32-number sinusoidal embedding (like transformer position encodings), and **Fourier features** of the point (sin and cos at 4 frequencies); see the results for why.
+
+**Sampling.** Start from pure noise and walk backwards from step 100 to 0. Each step removes the noise the network predicts and adds back a little fresh noise, except on the last step. **DDIM** takes the same model and walks back deterministically in fewer, bigger steps.
+
+## Results
+
+How close are generated points to real ones? MMD (maximum mean discrepancy, × 1000, lower is better) between 2,000 generated and 2,000 real points. "Real" compares two real samples, the best possible. "Noise" is where generation starts (`python benchmark.py`):
+
+| Shape | Real (floor) | Plain MLP, 100 steps | **+ Fourier features, 100 steps** | DDIM 50 | DDIM 20 | DDIM 10 | DDIM 5 | Noise |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| spiral | 0.8 | 2.9 | **1.0** | 1.4 | 1.5 | 4.1 | 30.4 | 45.2 |
+| moons | 1.1 | 3.1 | **1.3** | 1.4 | 1.7 | 3.7 | 26.0 | 41.2 |
+| heart | 0.7 | 1.6 | **0.6** | 0.7 | 0.9 | 2.8 | 20.7 | 53.7 |
+| rings | 1.2 | 3.6 | **2.3** | 1.9 | 2.1 | 3.6 | 13.7 | 11.4 |
+
+- **Fourier features made the biggest difference.** A plain MLP is biased towards smooth functions, so it blurred the spiral's tight inner turns. Giving it sin/cos of the coordinates brought the spiral, moons and heart to within a hair of a second real sample.
+- **DDIM gets 5× faster almost for free.** 20 steps instead of 100 barely changes quality. At 10 steps the shapes start to fuzz, and at 5 they fall apart.
+- **Three concentric rings are the hardest shape**, and the model still doesn't fully solve them: it puts points at the right radii, but the rings blur together, as you can see in the preview. A bigger network, longer training and a 200-step schedule didn't fix it either. Separating thin structures that sit close together is exactly where small diffusion models struggle, and it's an honest place for the next experiment, such as predicting x₀ instead of the noise or using a radius-aware architecture.
+
+## Tests
+
+```powershell
+.venv\Scripts\python -m unittest discover -s tests -v
+```
+
+The tests check that the noise schedule ends near pure noise, that the forward process has the right variance, time-embedding shape and range, that MMD is 0 for identical clouds and large for different ones, that all shapes stay in range, and that a short training run lowers the loss and generates something closer to the data than noise.
