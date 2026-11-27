@@ -56,6 +56,19 @@ How close are generated points to real ones? MMD (maximum mean discrepancy, × 1
 - **DDIM gets 5× faster almost for free.** 20 steps instead of 100 barely changes quality. At 10 steps the shapes start to fuzz, and at 5 they fall apart.
 - **Three concentric rings are the hardest shape**, and the model still doesn't fully solve them: it puts points at the right radii, but the rings blur together, as you can see in the preview. A bigger network, longer training and a 200-step schedule didn't fix it either. Separating thin structures that sit close together is exactly where small diffusion models struggle, and it's an honest place for the next experiment, such as predicting x₀ instead of the noise or using a radius-aware architecture.
 
+### Does a cosine noise schedule help?
+
+The rings are the open problem above, and a common fix is the **cosine schedule** (Nichol & Dhariwal, 2021). Checking it turned up something about the original: the linear schedule here never reaches pure noise. At the last step √ᾱ = 0.28, so 28% of the shape is still in the "noise" the model trains on, while sampling starts from true noise. The cosine schedule ends at exactly zero signal. `schedules.py` compares them with the same network and training ([table](results/schedules.md); MMD × 1000, lower is better):
+
+| Shape | Real (floor) | Linear, 100 steps | Cosine, 100 steps | Linear, DDIM 20 | Cosine, DDIM 20 | Cosine, DDIM 20, no clipping |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| spiral | 0.8 | 1.0 | **0.9** | 1.5 | 8.5 | 41.8 |
+| rings | 1.2 | 2.3 | 2.5 | 2.1 | 6.2 | 37.9 |
+
+- **With the full 100 steps, cosine is slightly better on the spiral and no help on the rings.** The rings problem isn't the schedule.
+- **It breaks fast sampling.** DDIM estimates the clean point by dividing by √ᾱ, which is about 0 at the first cosine step, so tiny errors explode (41.8). Clipping that estimate to the data's range (`sample_ddim(..., clip=3.0)`, now the default) brings it down to 8.5, still far worse than linear. Clipping doesn't change the linear results.
+- So the default stays linear, and the rings stay an open problem: next up is predicting x₀ directly instead of the noise.
+
 ## Tests
 
 ```powershell

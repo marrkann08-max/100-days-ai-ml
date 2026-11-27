@@ -123,8 +123,14 @@ def sample_ddpm(model, n, seed=0, keep_every=None):
 
 
 @torch.no_grad()
-def sample_ddim(model, n, steps=20, seed=0):
-    """Deterministic DDIM sampling with fewer steps (Song et al., 2021)."""
+def sample_ddim(model, n, steps=20, seed=0, clip=3.0):
+    """Deterministic DDIM sampling with fewer steps (Song et al., 2021).
+
+    Each step estimates the clean point x0 = (x - sqrt(1 - abar) eps) / sqrt(abar).
+    With the cosine schedule abar is almost 0 at the first step, so that division
+    blows tiny errors up enormously. Clipping x0 to the data's range (every shape
+    lies within +-2) keeps the walk stable; clip=None turns it off.
+    """
     g = torch.Generator().manual_seed(seed)
     _, _, abar = schedule(kind=getattr(model, "schedule_kind", "linear"))
     ts = torch.linspace(T - 1, 0, steps).long()
@@ -132,6 +138,8 @@ def sample_ddim(model, n, steps=20, seed=0):
     for i, t in enumerate(ts):
         eps = model(x, torch.full((n,), int(t)))
         x0 = (x - (1 - abar[t]).sqrt() * eps) / abar[t].sqrt()
+        if clip is not None:
+            x0 = x0.clamp(-clip, clip)
         a_next = abar[ts[i + 1]] if i + 1 < len(ts) else torch.tensor(1.0)
         x = a_next.sqrt() * x0 + (1 - a_next).sqrt() * eps
     return x
