@@ -1,4 +1,4 @@
-"""Conversation backends: Claude via the Anthropic API, and an offline fallback.
+"""Conversation backends: a language model over HTTP, and an offline fallback.
 
 Both return the same structured `ModelReply`, so the companion never cares
 which one answered. If the API is unreachable or declines, the companion falls
@@ -15,7 +15,6 @@ import random
 import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from kindred.analysis.language import content_words
 from kindred.domain import Person
@@ -65,25 +64,38 @@ class ConversationBackend(ABC):
         """Produce the companion's next turn from the conversation so far."""
 
 
-# ------------------------------------------------------------------------------- Claude
-def anthropic_credentials_available() -> bool:
-    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        return True
-    return (Path.home() / ".config" / "anthropic").exists()
+# ---------------------------------------------------------------------------- Hosted LLM
+def llm_endpoint_configured() -> bool:
+    return bool(os.environ.get("KINDRED_LLM_URL"))
 
 
-class ClaudeBackend(ConversationBackend):
-    """Claude with structured output, prompt caching and server-side fallback on refusal."""
+def http_post_json(url: str, payload: dict, key: str = "", timeout: float = 30.0) -> dict:
+    """POST JSON and return the decoded reply. Raises OSError on network or HTTP failure."""
+    import urllib.request
 
-    def __init__(self, model: str = "claude-opus-5-5", effort: str = "low", client=None):
-        if client is None:
-            import anthropic
+    headers = {"Content-Type": "application/json"}
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode())
 
-            client = anthropic.Anthropic(max_retries=2, timeout=30.0)
-        self.client = client
-        self.model = model
-        self.effort = effort
-        self.name = model
+
+class LLMBackend(ConversationBackend):
+    """Any hosted or local language model behind a standard chat-completions HTTP endpoint.
+
+    Configure with KINDRED_LLM_URL (the endpoint), KINDRED_LLM_MODEL and, if the
+    server needs one, KINDRED_LLM_KEY. Replies are requested as JSON matching
+    REPLY_SCHEMA. Network errors, refusals and malformed replies all fall back to
+    the offline backend for that turn.
+    """
+
+    def __init__(self, url: str = "", model: str = "", key: str = "", post=None):
+        self.url = url or os.environ.get("KINDRED_LLM_URL", "")
+        self.model = model or os.environ.get("KINDRED_LLM_MODEL", "")
+        self.key = key or os.environ.get("KINDRED_LLM_KEY", "")
+        self.post = post or (lambda payload: http_post_json(self.url, payload, self.key))
+        self.name = self.model or "llm"
         self.offline = OfflineBackend()
 
     def build_request(self, system: str, history: list[Turn]) -> dict:
@@ -103,36 +115,34 @@ class ClaudeBackend(ConversationBackend):
             messages.append({"role": "user", "content": "[The resident is quiet.]"})
         return {
             "model": self.model,
-            "max_tokens": 4000,     # replies are one or two sentences; headroom for thinking
-            # The system prompt (guidelines + life story) is stable for a session: cache it.
-            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-            "messages": messages,
-            "output_config": {"effort": self.effort,
-                              "format": {"type": "json_schema", "schema": REPLY_SCHEMA}},
-            "betas": ["server-side-fallback-2026-07-01"],
-            "fallbacks": "default",
+            "max_tokens": 600,      # replies are one or two sentences
+            "messages": [{"role": "system", "content": system}] + messages,
+            "response_format": {"type": "json_schema",
+                                "json_schema": {"name": "companion_reply", "schema": REPLY_SCHEMA, "strict": True}},
         }
 
     def respond(self, system: str, history: list[Turn], person: Person) -> ModelReply:
-        import anthropic
-
         request = self.build_request(system, history)
         try:
-            response = self.client.beta.messages.create(**request)
-        except (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.APIStatusError) as exc:
-            log.warning("Claude unavailable (%s); using the offline reply for this turn", type(exc).__name__)
+            response = self.post(request)
+        except (OSError, ValueError) as exc:
+            log.warning("language model unavailable (%s); using the offline reply for this turn", type(exc).__name__)
             return self._offline(system, history, person, "api-error")
-        if response.stop_reason == "refusal":
-            return self._offline(system, history, person, "refusal")
-        text = next((b.text for b in response.content if b.type == "text"), "")
         try:
-            data = json.loads(text)
-        except json.JSONDecodeError:
+            choice = response["choices"][0]
+        except (KeyError, IndexError, TypeError):
+            return self._offline(system, history, person, "bad-json")
+        if choice.get("finish_reason") == "content_filter" or choice.get("message", {}).get("refusal"):
+            return self._offline(system, history, person, "refusal")
+        try:
+            data = json.loads(choice["message"]["content"])
+            reply = data["reply"]
+        except (KeyError, TypeError, json.JSONDecodeError):
             log.warning("unparseable reply; using the offline reply for this turn")
             return self._offline(system, history, person, "bad-json")
-        return ModelReply(reply=data["reply"], emotion=data.get("emotion", "neutral"),
+        return ModelReply(reply=reply, emotion=data.get("emotion", "neutral"),
                           topic=data.get("topic", ""), needs_caregiver=bool(data.get("needs_caregiver")),
-                          caregiver_note=data.get("caregiver_note", ""), backend=response.model)
+                          caregiver_note=data.get("caregiver_note", ""), backend=response.get("model", self.name))
 
     def _offline(self, system, history, person, reason: str) -> ModelReply:
         reply = self.offline.respond(system, history, person)
@@ -238,7 +248,7 @@ def _article(noun: str) -> str:
     return ("an " if re.match(r"[aeiou]", noun.lower()) else "a ") + noun
 
 
-def choose(kind: str = "auto", model: str = "claude-opus-5-5", effort: str = "low") -> ConversationBackend:
-    if kind == "offline" or (kind == "auto" and not anthropic_credentials_available()):
+def choose(kind: str = "auto", url: str = "", model: str = "", key: str = "") -> ConversationBackend:
+    if kind == "offline" or (kind == "auto" and not (url or llm_endpoint_configured())):
         return OfflineBackend()
-    return ClaudeBackend(model=model, effort=effort)
+    return LLMBackend(url=url, model=model, key=key)

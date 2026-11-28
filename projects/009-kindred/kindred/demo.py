@@ -3,7 +3,7 @@
 It enrols a fictional resident with consent from a substitute decision-maker,
 stores the default avatar, then simulates several weekly conversations: a
 speech-like synthetic voice, scripted transcripts, synthetic face tracking and
-real companion replies (Claude if configured, offline otherwise). Every record
+real companion replies (a language model if one is configured, offline otherwise). Every record
 is flagged ``synthetic``. Finally it renders an avatar video and writes a
 caregiver report.
 
@@ -138,7 +138,7 @@ def demo_avatar(store: MongoStore, rig: FaceRig):
 # --------------------------------------------------------------------------- one session
 def run_session(store: MongoStore, resident: Person, avatar, started_at: datetime, rng: random.Random,
                 settings: Settings, script: list[Line], pace: float = 1.0, backend=None) -> ConversationPipeline:
-    backend = backend or choose(settings.llm_backend, settings.claude_model, settings.claude_effort)
+    backend = backend or choose(settings.llm_backend, settings.llm_url, settings.llm_model, settings.llm_key)
     session = store.start_session(resident, avatar, Mode.COMPANION, devices={"camera": "synthetic", "microphone": "synthetic"},
                                   backend=backend.name, synthetic=True, started_at=started_at)
     pipeline = ConversationPipeline(store, session, Companion(resident, backend), TextOnlySpeaker(), Animator(seed=1),
@@ -217,14 +217,14 @@ def _draw_caption(img: np.ndarray, caption: tuple[str, str], top: int) -> None:
 
 # --------------------------------------------------------------------------- entry point
 def run(settings: Settings, weeks: int = 6, video: bool = True, out_dir: Path = OUTPUT,
-        use_claude_notes: bool = False, seed: int = 11) -> dict:
+        use_llm_notes: bool = False, seed: int = 11) -> dict:
     store = MongoStore(settings)
     store.init()
     rng = random.Random(seed)
     rig = FaceRig.canonical()
     resident = demo_resident(store)
     avatar = demo_avatar(store, rig)
-    backend = choose(settings.llm_backend, settings.claude_model, settings.claude_effort)
+    backend = choose(settings.llm_backend, settings.llm_url, settings.llm_model, settings.llm_key)
     today = datetime.now(timezone.utc).replace(hour=14, minute=0, second=0, microsecond=0)
 
     # Earlier weeks: speech slows a little and pauses grow, so the trend charts have something to show.
@@ -236,7 +236,7 @@ def run(settings: Settings, weeks: int = 6, video: bool = True, out_dir: Path = 
                          pace=1.0 + 0.04 * (weeks - 1), backend=backend)
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    report = session_report(store, latest.session.id, out_dir, use_claude=use_claude_notes)
+    report = session_report(store, latest.session.id, out_dir, use_llm=use_llm_notes)
     (out_dir / "companion.glb").write_bytes(export_glb(rig))
     result = {"session_id": str(latest.session.id), "report": str(report), "backend": backend.name,
               "glb": str(out_dir / "companion.glb")}

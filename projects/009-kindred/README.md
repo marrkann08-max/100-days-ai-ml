@@ -43,7 +43,7 @@ It is a working prototype of the whole loop:
 |---|---|
 | **Digital-human representation of a live person** | `kindred/avatar/rig.py`: `FaceRig.from_photo` reconstructs a person's face from one photo (needs their `likeness` consent); `FaceRig.canonical` is a stylised default. `blendshapes.py` computes 12 expressions from geometry. |
 | **Collect camera and audio from the speaker** | `kindred/capture/`: device discovery (OpenCV, PortAudio), camera, microphone and file sources behind one interface, voice activity detection tuned for older speakers' pauses. `python -m kindred devices` lists hardware. |
-| **Use the data for AI analysis and output** | `kindred/perception/` (MediaPipe face landmarks, blendshapes and head pose; faster-whisper speech recognition; pitch, pauses and rate), `kindred/analysis/` (fillers, word-finding, repetition, lexical diversity, text and facial affect, distress), `kindred/dialogue/` (Claude with structured output, offline fallback), `kindred/avatar/speech.py` (speech and lip-sync). |
+| **Use the data for AI analysis and output** | `kindred/perception/` (MediaPipe face landmarks, blendshapes and head pose; faster-whisper speech recognition; pitch, pauses and rate), `kindred/analysis/` (fillers, word-finding, repetition, lexical diversity, text and facial affect, distress), `kindred/dialogue/` (any language model behind a chat-completions HTTP endpoint, with structured JSON output and an offline fallback), `kindred/avatar/speech.py` (speech and lip-sync). |
 | **Storage of all collected data for later analysis** | `kindred/storage/`: schemas with validators, repositories, GridFS media, time-series face data, aggregation pipelines for trends and engagement, field encryption, TTL retention, consent gating, pseudonymous research export. |
 | **Object-oriented programming** | Abstract interfaces with swappable implementations (`VideoSource`, `AudioSource`, `Transcriber`, `ConversationBackend`, `Speaker`), a generic `Repository[T]`, dataclass domain records with document mapping. See [architecture.md](docs/architecture.md#layers-and-their-seams). |
 | **Python** | The whole system: typed, standard library `unittest`, one dependency per job. |
@@ -85,8 +85,9 @@ docker compose up -d                                   # MongoDB on localhost on
 ```
 
 The first live run downloads the MediaPipe face model (4 MB) and the Whisper `base.en` model (about 140 MB).
-Conversations use Claude when Anthropic API credentials are configured (`ANTHROPIC_API_KEY`), and the offline
-backend otherwise.
+Conversations use a language model when one is configured: set `KINDRED_LLM_URL` to any chat-completions
+endpoint (a hosted model or a local server), plus `KINDRED_LLM_MODEL` and, if needed, `KINDRED_LLM_KEY`.
+Without one, the offline backend answers.
 
 **A real person's likeness** (only with their consent):
 
@@ -138,7 +139,7 @@ kindred/
 ├── capture/      devices, camera/mic/file sources, voice activity detection
 ├── perception/   MediaPipe face analysis, voice features, Whisper speech recognition
 ├── analysis/     language markers, affect and distress, session summaries
-├── dialogue/     conversation policy, Claude and offline backends, companion
+├── dialogue/     conversation policy, language-model and offline backends, companion
 ├── avatar/       rig from photo or canonical mesh, blendshapes, renderer, glTF export, animator, speech
 ├── bridge/       WebSocket protocol and server for engine clients
 ├── storage/      MongoDB schemas, repositories, GridFS, field encryption

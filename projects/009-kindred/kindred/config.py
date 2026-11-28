@@ -32,10 +32,12 @@ class Settings:
     media_retention_days: int = 90
     transcript_retention_days: int = 365
 
-    # Conversation model. The offline backend is used when no credentials exist.
-    llm_backend: str = "auto"  # auto | claude | offline
-    claude_model: str = "claude-opus-5-5"
-    claude_effort: str = "low"  # chat replies are short; low effort keeps latency down
+    # Conversation model: any chat-completions HTTP endpoint (hosted or local).
+    # The offline backend is used when no endpoint is configured.
+    llm_backend: str = "auto"  # auto | llm | offline
+    llm_url: str = ""          # e.g. http://localhost:8080/v1/chat/completions
+    llm_model: str = ""
+    llm_key: str = ""
 
     # Speech recognition.
     asr_model: str = "base.en"

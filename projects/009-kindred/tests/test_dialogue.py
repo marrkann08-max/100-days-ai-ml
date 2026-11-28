@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from kindred.analysis import affect, language
 from kindred.dialogue import policy
-from kindred.dialogue.backends import REPLY_SCHEMA, ClaudeBackend, OfflineBackend, Turn
+from kindred.dialogue.backends import REPLY_SCHEMA, LLMBackend, OfflineBackend, Turn
 from kindred.dialogue.companion import Companion, clock_note
 from kindred.domain import LifeStory, Person
 
@@ -98,69 +98,74 @@ class OfflineCompanionTests(unittest.TestCase):
         self.assertIn("November 2026", note)
 
 
-class FakeMessages:
-    def __init__(self, response=None, error=None):
-        self.response, self.error, self.calls = response, error, []
+class FakeServer:
+    """Stands in for the chat-completions endpoint: records requests, returns a canned reply."""
 
-    def create(self, **kwargs):
-        self.calls.append(kwargs)
+    def __init__(self, reply=None, error=None):
+        self.reply, self.error, self.calls = reply, error, []
+
+    def __call__(self, payload):
+        self.calls.append(payload)
         if self.error:
             raise self.error
-        return self.response
+        return self.reply
 
 
-def fake_client(messages):
-    return SimpleNamespace(beta=SimpleNamespace(messages=messages))
+def completion(content, finish_reason="stop"):
+    return {"model": "test-model", "choices": [{"finish_reason": finish_reason,
+                                                "message": {"role": "assistant", "content": content}}]}
 
 
-def response(text, stop_reason="end_turn"):
-    return SimpleNamespace(stop_reason=stop_reason, model="claude-opus-5-5",
-                           content=[SimpleNamespace(type="thinking", thinking=""),
-                                    SimpleNamespace(type="text", text=text)])
-
-
-class ClaudeBackendTests(unittest.TestCase):
+class LLMBackendTests(unittest.TestCase):
     def test_request_shape(self):
-        messages = FakeMessages(response(json.dumps({"reply": "Hello Edith.", "emotion": "content",
-                                                     "topic": "greeting", "needs_caregiver": False,
-                                                     "caregiver_note": ""})))
-        backend = ClaudeBackend(client=fake_client(messages))
+        server = FakeServer(completion(json.dumps({"reply": "Hello Edith.", "emotion": "content",
+                                                   "topic": "greeting", "needs_caregiver": False,
+                                                   "caregiver_note": ""})))
+        backend = LLMBackend(url="http://test", model="test-model", post=server)
         history = [Turn("companion", "Hi"), Turn("resident", "Is it Sunday?", ["face: smiling"])]
         reply = backend.respond("SYSTEM", history, EDITH)
         self.assertEqual(reply.reply, "Hello Edith.")
-        req = messages.calls[0]
-        self.assertEqual(req["model"], "claude-opus-5-5")
-        self.assertEqual(req["system"][0]["cache_control"], {"type": "ephemeral"})
-        self.assertEqual(req["output_config"]["format"]["schema"], REPLY_SCHEMA)
-        self.assertEqual(req["output_config"]["effort"], "low")
-        self.assertEqual(req["fallbacks"], "default")
-        self.assertEqual(req["messages"][0]["role"], "user")             # must start with the user
+        self.assertEqual(reply.backend, "test-model")
+        req = server.calls[0]
+        self.assertEqual(req["model"], "test-model")
+        self.assertEqual(req["messages"][0], {"role": "system", "content": "SYSTEM"})
+        self.assertEqual(req["messages"][1]["role"], "user")             # conversation starts with the user
         self.assertEqual(req["messages"][-1]["role"], "user")
         self.assertIn("[face: smiling]", req["messages"][-1]["content"])
-        self.assertNotIn("temperature", req)
+        self.assertEqual(req["response_format"]["json_schema"]["schema"], REPLY_SCHEMA)
 
-    def test_refusal_and_api_errors_fall_back_to_offline(self):
-        import anthropic
-
-        refused = ClaudeBackend(client=fake_client(FakeMessages(response("", "refusal"))))
+    def test_refusal_and_network_errors_fall_back_to_offline(self):
+        refused = LLMBackend(url="http://test", post=FakeServer(completion("", "content_filter")))
         self.assertIn("offline (refusal)", refused.respond("S", [Turn("resident", "Hello")], EDITH).backend)
 
-        error = anthropic.APIConnectionError(request=None)
-        down = ClaudeBackend(client=fake_client(FakeMessages(error=error)))
+        down = LLMBackend(url="http://test", post=FakeServer(error=OSError("connection refused")))
         reply = down.respond("S", [Turn("resident", "Hello")], EDITH)
         self.assertIn("offline (api-error)", reply.backend)
         self.assertTrue(reply.reply)
 
     def test_bad_json_falls_back(self):
-        backend = ClaudeBackend(client=fake_client(FakeMessages(response("not json"))))
+        backend = LLMBackend(url="http://test", post=FakeServer(completion("not json")))
         self.assertIn("bad-json", backend.respond("S", [Turn("resident", "Hi")], EDITH).backend)
+        odd = LLMBackend(url="http://test", post=FakeServer({"unexpected": True}))
+        self.assertIn("bad-json", odd.respond("S", [Turn("resident", "Hi")], EDITH).backend)
 
     def test_model_can_raise_a_caregiver_check(self):
         payload = {"reply": "I'll let the staff know.", "emotion": "anxious", "topic": "help",
                    "needs_caregiver": True, "caregiver_note": "Mentioned chest discomfort."}
-        companion = Companion(EDITH, ClaudeBackend(client=fake_client(FakeMessages(response(json.dumps(payload))))))
+        companion = Companion(EDITH, LLMBackend(url="http://test", post=FakeServer(completion(json.dumps(payload)))))
         turn = companion.respond("My chest feels funny")
         self.assertEqual(turn.alert, ("distress", "Mentioned chest discomfort."))
+
+    def test_choose_uses_offline_without_an_endpoint(self):
+        import os
+        from kindred.dialogue.backends import choose
+        saved = os.environ.pop("KINDRED_LLM_URL", None)
+        try:
+            self.assertIsInstance(choose("auto"), OfflineBackend)
+            self.assertIsInstance(choose("auto", url="http://test"), LLMBackend)
+        finally:
+            if saved is not None:
+                os.environ["KINDRED_LLM_URL"] = saved
 
 
 if __name__ == "__main__":

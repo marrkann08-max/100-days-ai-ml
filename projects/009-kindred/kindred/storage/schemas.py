@@ -122,7 +122,7 @@ SESSIONS = CollectionSpec(
             "consent_scopes": {"bsonType": "array", "items": {"enum": [s.value for s in Scope]},
                                "description": "scopes in force at the start"},
             "devices": _prop("object", "camera and microphone used"),
-            "backend": _prop("string", "conversation backend, e.g. claude-opus-5-5 or offline"),
+            "backend": _prop("string", "conversation backend: the language model's name, or offline"),
             "synthetic": _prop("bool", "true for generated demo data"),
             "summary": {"bsonType": ["object", "null"], "description": "SessionSummary after analysis"},
         },

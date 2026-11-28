@@ -85,7 +85,7 @@ One conversation. Holds a snapshot of the consent scopes in force when it starte
 | `ended_at` | date \| null |  | end time |
 | `consent_scopes` | array | yes | scopes in force at the start |
 | `devices` | object |  | camera and microphone used |
-| `backend` | string |  | conversation backend, e.g. claude-opus-5-5 or offline |
+| `backend` | string |  | conversation backend: the language model's name, or offline |
 | `synthetic` | bool |  | true for generated demo data |
 | `summary` | object \| null |  | SessionSummary after analysis |
 

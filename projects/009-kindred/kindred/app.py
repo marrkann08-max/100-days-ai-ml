@@ -59,7 +59,7 @@ class LiveSession:
         self.mic = MicrophoneSource(microphone, settings.sample_rate) if use_mic else None
         self.transcriber = WhisperTranscriber(settings.asr_model, settings.asr_device) if use_mic else ScriptedTranscriber()
         speaker = Pyttsx3Speaker() if voice else TextOnlySpeaker()
-        backend = choose(settings.llm_backend, settings.claude_model, settings.claude_effort)
+        backend = choose(settings.llm_backend, settings.llm_url, settings.llm_model, settings.llm_key)
         companion = Companion(resident, backend) if mode == Mode.COMPANION else None
         devices = {"camera": self.camera.describe() if self.camera else None,
                    "microphone": self.mic.describe() if self.mic else None}

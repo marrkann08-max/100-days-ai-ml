@@ -130,28 +130,28 @@ options:
 ## demo
 
 ```text
-usage: python -m kindred demo [-h] [--weeks WEEKS] [--no-video] [--claude-notes] [--out OUT]
+usage: python -m kindred demo [-h] [--weeks WEEKS] [--no-video] [--llm-notes] [--out OUT]
 
 options:
-  -h, --help      show this help message and exit
+  -h, --help     show this help message and exit
   --weeks WEEKS
   --no-video
-  --claude-notes  let Claude write the report's summary note
+  --llm-notes    let the language model write the report's summary note
   --out OUT
 ```
 
 ## report
 
 ```text
-usage: python -m kindred report [-h] [--out OUT] [--claude-notes] session_id
+usage: python -m kindred report [-h] [--out OUT] [--llm-notes] session_id
 
 positional arguments:
   session_id
 
 options:
-  -h, --help      show this help message and exit
+  -h, --help   show this help message and exit
   --out OUT
-  --claude-notes
+  --llm-notes
 ```
 
 ## alerts

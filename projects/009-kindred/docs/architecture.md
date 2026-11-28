@@ -23,7 +23,7 @@ flowchart LR
     end
     subgraph Dialogue
         comp[Companion<br/>policy + post-filter]
-        llm[Claude backend<br/>structured output]
+        llm[Language-model backend<br/>structured output]
         off[Offline backend<br/>life-story rules]
     end
     subgraph Avatar
@@ -64,7 +64,7 @@ whole system run in tests, in the hardware-free demo, and live on a laptop with 
 | `VideoSource` | `CameraSource`, `VideoFileSource` | replay recorded sessions for analysis |
 | `AudioSource` | `MicrophoneSource`, `ArraySource` (WAV, synthetic) | deterministic tests of turn-taking |
 | `Transcriber` | `WhisperTranscriber`, `ScriptedTranscriber` | swap models; run without a download |
-| `ConversationBackend` | `ClaudeBackend`, `OfflineBackend` | the resident is never left in silence if the API fails |
+| `ConversationBackend` | `LLMBackend`, `OfflineBackend` | the resident is never left in silence if the API fails |
 | `Speaker` | `Pyttsx3Speaker`, `TextOnlySpeaker` | captions-only mode for noisy rooms |
 | `Repository[T]` | one per collection | consent checks live in one place |
 

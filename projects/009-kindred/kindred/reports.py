@@ -107,34 +107,40 @@ def _fmt_time(seconds: float) -> str:
     return f"{m}:{s:02d}"
 
 
-def narrative(summary_lines: list[str], use_claude: bool = False, model: str = "claude-opus-5-5") -> str:
+def narrative(summary_lines: list[str], use_llm: bool = False, backend=None) -> str:
     """A short plain-language note for the care team.
 
-    The template version is always available. With ``use_claude`` the note is
-    written by Claude from the structured summary only: no transcript is sent.
+    The template version is always available. With ``use_llm`` the note is
+    written by the configured language model from the structured summary only:
+    no transcript is sent.
     """
     template = " ".join(summary_lines)
-    if not use_claude:
+    if not use_llm:
         return template
-    import anthropic
+    from kindred.dialogue.backends import LLMBackend
 
+    llm = backend or LLMBackend()
+    if backend is None and not llm.url:
+        return template
+    payload = {
+        "model": llm.model, "max_tokens": 300,
+        "messages": [
+            {"role": "system", "content": ("You write short, warm, factual notes for care-home staff about a resident's "
+                                           "conversation with a computer companion. Three sentences at most. Do not "
+                                           "speculate about diagnosis or decline. Use only the facts given.")},
+            {"role": "user", "content": "Facts:\n- " + "\n- ".join(summary_lines)},
+        ],
+    }
     try:
-        response = anthropic.Anthropic().beta.messages.create(
-            model=model, max_tokens=2000, output_config={"effort": "low"},
-            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-            system=("You write short, warm, factual notes for care-home staff about a resident's "
-                    "conversation with a computer companion. Three sentences at most. Do not speculate "
-                    "about diagnosis or decline. Use only the facts given."),
-            messages=[{"role": "user", "content": "Facts:\n- " + "\n- ".join(summary_lines)}],
-        )
-    except anthropic.APIError:
+        choice = llm.post(payload)["choices"][0]
+        if choice.get("finish_reason") == "content_filter":
+            return template
+        return (choice["message"]["content"] or template).strip()
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
         return template
-    if response.stop_reason == "refusal":
-        return template
-    return next((b.text for b in response.content if b.type == "text"), template).strip()
 
 
-def session_report(store: MongoStore, session_id: ObjectId, out_dir: Path, use_claude: bool = False) -> Path:
+def session_report(store: MongoStore, session_id: ObjectId, out_dir: Path, use_llm: bool = False) -> Path:
     session = store.sessions.get(session_id)
     if session is None:
         raise KeyError(f"no session {session_id}")
@@ -173,7 +179,7 @@ def session_report(store: MongoStore, session_id: ObjectId, out_dir: Path, use_c
             facts.append(f"{summary.repetitions} question(s) or statement(s) were repeated.")
         if summary.distress_events:
             facts.append(f"{summary.distress_events} moment(s) of distress or a request for help were flagged for staff.")
-        lines += ["## Summary", "", narrative(facts, use_claude), ""]
+        lines += ["## Summary", "", narrative(facts, use_llm), ""]
         lines += ["## At a glance", "", "| Measure | This session |", "|---|---|",
                   f"| Length | {summary.duration_s / 60:.1f} min |",
                   f"| Their turns / companion turns | {summary.resident_turns} / {summary.avatar_turns} |",

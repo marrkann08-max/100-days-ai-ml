@@ -61,13 +61,13 @@ def build_parser() -> argparse.ArgumentParser:
     d = sub.add_parser("demo", help="simulate weeks of sessions with synthetic data, then report")
     d.add_argument("--weeks", type=int, default=6)
     d.add_argument("--no-video", action="store_true")
-    d.add_argument("--claude-notes", action="store_true", help="let Claude write the report's summary note")
+    d.add_argument("--llm-notes", action="store_true", help="let the language model write the report's summary note")
     d.add_argument("--out", type=Path, default=OUTPUT)
 
     rep = sub.add_parser("report", help="write a caregiver report for a session")
     rep.add_argument("session_id")
     rep.add_argument("--out", type=Path, default=OUTPUT)
-    rep.add_argument("--claude-notes", action="store_true")
+    rep.add_argument("--llm-notes", action="store_true")
 
     al = sub.add_parser("alerts", help="list open caregiver alerts")
     al.add_argument("--ack", help="acknowledge an alert by id")
@@ -142,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
 
         _store(settings)
         result = demo.run(settings, weeks=args.weeks, video=not args.no_video, out_dir=args.out,
-                          use_claude_notes=args.claude_notes)
+                          use_llm_notes=args.llm_notes)
         print(json.dumps(result, indent=2))
         return 0
 
@@ -187,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "report":
         from kindred.reports import session_report
 
-        print(session_report(store, ObjectId(args.session_id), args.out, use_claude=args.claude_notes))
+        print(session_report(store, ObjectId(args.session_id), args.out, use_llm=args.llm_notes))
         return 0
 
     if args.command == "alerts":
