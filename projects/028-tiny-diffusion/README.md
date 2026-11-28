@@ -69,6 +69,19 @@ The rings are the open problem above, and a common fix is the **cosine schedule*
 - **It breaks fast sampling.** DDIM estimates the clean point by dividing by √ᾱ, which is about 0 at the first cosine step, so tiny errors explode (41.8). Clipping that estimate to the data's range (`sample_ddim(..., clip=3.0)`, now the default) brings it down to 8.5, still far worse than linear. Clipping doesn't change the linear results.
 - So the default stays linear, and the rings stay an open problem: next up is predicting x₀ directly instead of the noise.
 
+### Predict the noise, the clean point, or v?
+
+The network doesn't have to output the noise. It can output the clean point x₀ directly, or **v** = √ᾱ·ε − √(1 − ᾱ)·x₀ (Salimans & Ho, 2022), a mix of the two that stays well scaled at both ends of the schedule. All three carry the same information, and the samplers convert any of them back to (ε, x₀) (`train(..., target="v")`). `targets.py` keeps everything else fixed ([table](results/targets.md); MMD × 1000, lower is better):
+
+| Shape | Real (floor) | Noise (ε), 100 steps | x₀, 100 steps | **v, 100 steps** | Noise, DDIM 20 | x₀, DDIM 20 | **v, DDIM 20** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| spiral | 0.8 | 1.0 | 6.9 | **1.0** | 1.5 | 3.1 | 1.6 |
+| rings | 1.2 | 2.3 | 5.9 | **1.7** | 2.1 | 3.4 | **1.5** |
+
+- **Predicting x₀ directly was the wrong idea.** It is worse on both shapes, 6.9 instead of 1.0 on the spiral. At low noise, ε is recovered from x₀ by dividing by √(1 − ᾱ), which is close to 0, so small errors in x₀ become large errors in the step.
+- **v-prediction is the first change that helps the rings**: 2.3 → 1.7 with 100 steps, and 1.5 with DDIM 20, without hurting the spiral. The rings are still above the 1.2 floor, so they're better, not solved.
+- The shipped models stay ε-prediction so the earlier tables remain reproducible; v is one argument away.
+
 ## Tests
 
 ```powershell
