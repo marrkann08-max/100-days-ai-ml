@@ -1,6 +1,8 @@
-# 100 Days, 100 Projects
+# 30 Days, 30 Projects
 
-I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga College. I'm building a project a day and sharing what I learn.
+I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga College. I'm building a project a day for 30 days and sharing what I learn. After Day 030, the series keeps going as one ongoing project with something new built on it every day.
+
+**Progress:** 28 of 30 projects published.
 
 [Explore the portfolio](https://keshavmarkan.com/#folio-series) · [Follow @kaylocksin](https://www.instagram.com/kaylocksin/) · [GitHub profile](https://github.com/marrkann08-max)
 
