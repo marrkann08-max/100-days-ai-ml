@@ -63,5 +63,47 @@ class ScheduleTests(unittest.TestCase):
         self.assertLess(float(schedule(kind="cosine")[2][-1]) ** 0.5, 0.01)
         self.assertGreater(float(schedule(kind="linear")[2][-1]) ** 0.5, 0.25)    # the original schedule leaves 28%
 
+
+class TargetTests(unittest.TestCase):
+    """The network can predict eps, x0 or v; the samplers must recover the same (eps, x0) from each."""
+
+    class Oracle(torch.nn.Module):
+        """Pretends to be a perfect network for one known (x0, eps) pair."""
+
+        def __init__(self, target, x0, eps, abar):
+            super().__init__()
+            self.target, self.x0, self.eps, self.abar = target, x0, eps, abar
+
+        def forward(self, x, t):
+            from tinydiff.model import target_value
+            return target_value(self.target, self.x0, self.eps, self.abar[t][:, None])
+
+    def test_every_target_converts_back_to_the_same_eps_and_x0(self):
+        from tinydiff.model import predict_eps_x0
+        _, _, abar = schedule()
+        x0, eps = torch.randn(64, 2), torch.randn(64, 2)
+        for t in (0, 50, 99):
+            x = noisy(x0, torch.full((64,), t), abar, eps)
+            for kind in ("eps", "x0", "v"):
+                with self.subTest(kind=kind, t=t):
+                    e, x0_hat = predict_eps_x0(self.Oracle(kind, x0, eps, abar), x, t, abar)
+                    self.assertTrue(torch.allclose(e, eps, atol=1e-3))
+                    self.assertTrue(torch.allclose(x0_hat, x0, atol=1e-3))
+
+    def test_unknown_target_is_rejected(self):
+        with self.assertRaises(ValueError):
+            Denoiser(target="score")
+
+    def test_x0_and_v_models_train_and_sample(self):
+        data = sample("moons", 5000)
+        ref = sample("moons", 1000, seed=5)
+        for kind in ("x0", "v"):
+            with self.subTest(kind):
+                model, losses = train(data, iters=600, log=None, target=kind)
+                self.assertEqual(model.target, kind)
+                self.assertLess(sum(losses[-50:]) / 50, sum(losses[:50]) / 50)
+                self.assertLess(mmd(sample_ddpm(model, 1000), ref), mmd(torch.randn(1000, 2), ref))
+                self.assertEqual(sample_ddim(model, 10, steps=5).shape, (10, 2))
+
 if __name__ == "__main__":
     unittest.main()
