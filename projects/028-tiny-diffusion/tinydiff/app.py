@@ -1,5 +1,6 @@
 """Pygame window: watch noise turn into a shape, or draw your own shape and teach it."""
 import threading
+import time
 from pathlib import Path
 
 import numpy as np
@@ -81,6 +82,15 @@ class App:
         self.t = int(self.ts[i + 1]) if i + 1 < len(self.ts) else -1
         self.pause_frames = -60 if self.t < 0 else 0          # hold the finished shape a little longer
 
+    def save_snapshot(self):
+        """Save the current window as snapshots/<shape>-t<step>-<time>.png."""
+        folder = ROOT / "snapshots"
+        folder.mkdir(exist_ok=True)
+        name = (self.current or "empty").replace(" ", "-")
+        path = folder / f"{name}-t{max(self.t + 1, 0):03d}-{time.strftime('%H%M%S')}.png"
+        pygame.image.save(self.screen, str(path))
+        self.status = f"saved {path.name}"
+
     def train_drawing(self):
         pts = []
         for s in self.strokes:
@@ -137,6 +147,8 @@ class App:
                 self.train_drawing()
             elif e.key == pygame.K_c:
                 self.strokes = []
+            elif e.key == pygame.K_p:
+                self.save_snapshot()
             elif e.key == pygame.K_d:
                 self.fast = not self.fast
                 self.status = f"fast mode: DDIM, {FAST_STEPS} steps" if self.fast else f"full mode: DDPM, {T} steps"
@@ -166,7 +178,7 @@ class App:
         lines += [("", None)] * 2 + [(f"{i + 1}       {n}", None) for i, n in enumerate(self.names)] + \
                  [("space   generate again", None), ("", None), ("draw    drag on the left", None),
                   ("enter   learn the drawing (~10 s)", None), ("c       clear drawing", None),
-                  (f"d       fast mode ({FAST_STEPS} DDIM steps)", None), ("", None),
+                  (f"d       fast mode ({FAST_STEPS} DDIM steps)", None), ("p       save a screenshot", None), ("", None),
                   (self.status[:34], (126, 232, 200))]
         for i, (t, c) in enumerate(lines):
             s.blit(self.font.render(t, True, c or (180, 190, 210)), (x0, 20 + 22 * i))
