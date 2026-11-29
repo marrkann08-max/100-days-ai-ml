@@ -6,12 +6,13 @@ import numpy as np
 import pygame
 import torch
 
-from .model import Denoiser, T, schedule, train
+from .model import Denoiser, T, predict_eps_x0, schedule, train
 from .shapes import SHAPES
 
 ROOT = Path(__file__).resolve().parent.parent
 SIZE, PANEL, N = 720, 320, 3000
 SCALE = SIZE / 5.0                 # world [-2.5, 2.5] -> pixels
+FAST_STEPS = 20                    # DDIM walk shown when fast mode is on
 
 
 def to_px(p):
@@ -40,6 +41,7 @@ class App:
         self.strokes, self.drawing = [], False
         self.status = "" if self.names else "no trained models: run python benchmark.py, or draw one"
         self.training = False
+        self.fast = False
         self.betas, self.alphas, self.abar = schedule()
         self.restart()
 
@@ -47,6 +49,8 @@ class App:
         self.g = torch.Generator().manual_seed(int(np.random.default_rng().integers(1e9)))
         self.x = torch.randn(N, 2, generator=self.g)
         self.t = T - 1
+        self.ddim_i = 0                                       # position in the DDIM walk (fast mode)
+        self.ts = torch.linspace(T - 1, 0, FAST_STEPS).long()
         self.pause_frames = 0
 
     @torch.no_grad()
@@ -57,10 +61,25 @@ class App:
                 self.restart()
             return
         m, t = self.models[self.current], self.t
+        if self.fast:
+            self.advance_ddim(m)
+            return
         eps = m(self.x, torch.full((N,), t))
         mean = (self.x - self.betas[t] / (1 - self.abar[t]).sqrt() * eps) / self.alphas[t].sqrt()
         self.x = mean + (self.betas[t].sqrt() * torch.randn(N, 2, generator=self.g) if t > 0 else 0)
         self.t -= 1
+
+    def advance_ddim(self, m):
+        """One deterministic DDIM step: estimate the clean point, then jump to the next noise level."""
+        i = self.ddim_i
+        t = int(self.ts[i])
+        eps, x0 = predict_eps_x0(m, self.x, t, self.abar)
+        x0 = x0.clamp(-3, 3)
+        a_next = self.abar[self.ts[i + 1]] if i + 1 < len(self.ts) else torch.tensor(1.0)
+        self.x = a_next.sqrt() * x0 + (1 - a_next).sqrt() * eps
+        self.ddim_i += 1
+        self.t = int(self.ts[i + 1]) if i + 1 < len(self.ts) else -1
+        self.pause_frames = -60 if self.t < 0 else 0          # hold the finished shape a little longer
 
     def train_drawing(self):
         pts = []
@@ -118,6 +137,10 @@ class App:
                 self.train_drawing()
             elif e.key == pygame.K_c:
                 self.strokes = []
+            elif e.key == pygame.K_d:
+                self.fast = not self.fast
+                self.status = f"fast mode: DDIM, {FAST_STEPS} steps" if self.fast else f"full mode: DDPM, {T} steps"
+                self.restart()
 
     def render(self):
         s = self.screen
@@ -138,11 +161,12 @@ class App:
         pygame.draw.rect(s, (16, 18, 26), (SIZE, 0, PANEL, SIZE))
         step = max(self.t + 1, 0)
         lines = [("TINY DIFFUSION", (255, 200, 120)), ("", None), (f"shape   {self.current}", None),
-                 (f"step    t = {step:3d} / {T}", None)]
+                 (f"step    t = {step:3d} / {T}" + ("  (DDIM)" if self.fast else ""), None)]
         bar = int((T - step) / T * (PANEL - 40))
         lines += [("", None)] * 2 + [(f"{i + 1}       {n}", None) for i, n in enumerate(self.names)] + \
                  [("space   generate again", None), ("", None), ("draw    drag on the left", None),
-                  ("enter   learn the drawing (~10 s)", None), ("c       clear drawing", None), ("", None),
+                  ("enter   learn the drawing (~10 s)", None), ("c       clear drawing", None),
+                  (f"d       fast mode ({FAST_STEPS} DDIM steps)", None), ("", None),
                   (self.status[:34], (126, 232, 200))]
         for i, (t, c) in enumerate(lines):
             s.blit(self.font.render(t, True, c or (180, 190, 210)), (x0, 20 + 22 * i))
