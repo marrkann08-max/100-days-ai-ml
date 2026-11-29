@@ -82,6 +82,21 @@ The network doesn't have to output the noise. It can output the clean point x₀
 - **v-prediction is the first change that helps the rings**: 2.3 → 1.7 with 100 steps, and 1.5 with DDIM 20, without hurting the spiral. The rings are still above the 1.2 floor, so they're better, not solved.
 - The shipped models stay ε-prediction so the earlier tables remain reproducible; v is one argument away.
 
+### How big does a difference have to be?
+
+Every table above samples from a single noise seed. `seeds.py` reloads the shipped models and repeats the measurement over 10 seeds, each with new noise and a new real reference ([table](results/seeds.md); MMD × 1000, mean ± standard deviation):
+
+| Shape | Real (floor) | 100 steps | DDIM 20 | DDIM 10 |
+| --- | ---: | ---: | ---: | ---: |
+| spiral | 1.0 ± 0.5 | 1.1 ± 0.4 | 1.4 ± 0.4 | 3.9 ± 0.6 |
+| moons | 0.9 ± 0.2 | 1.1 ± 0.2 | 1.3 ± 0.2 | 3.1 ± 0.4 |
+| heart | 0.9 ± 0.4 | 0.9 ± 0.2 | 1.3 ± 0.3 | 3.4 ± 0.5 |
+| rings | 1.0 ± 0.2 | 2.6 ± 0.3 | 2.4 ± 0.3 | 3.8 ± 0.5 |
+
+- **Differences under about 0.5 are within sampling noise.** The spiral, moons and heart at 100 steps are indistinguishable from a second real sample, and so is the choice between ε and v on the spiral (1.0 vs. 1.0).
+- **The large effects are real**: DDIM 10 is worse than 100 steps on every shape, and the rings sit well above their floor (2.6 ± 0.3 against 1.0 ± 0.2).
+- **The v-prediction gain on the rings (2.3 → 1.7) is about two standard deviations**: likely real but modest, and it comes from one training run, so it's worth confirming with more training seeds.
+
 ## Tests
 
 ```powershell
