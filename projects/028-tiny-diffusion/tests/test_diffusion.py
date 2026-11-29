@@ -105,5 +105,49 @@ class TargetTests(unittest.TestCase):
                 self.assertLess(mmd(sample_ddpm(model, 1000), ref), mmd(torch.randn(1000, 2), ref))
                 self.assertEqual(sample_ddim(model, 10, steps=5).shape, (10, 2))
 
+class ExportTests(unittest.TestCase):
+    """The command-line exporter writes a CSV of points from a saved model."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        self.dir = Path(tempfile.mkdtemp())
+        model, _ = train(sample("heart", 2000), iters=50, log=None)
+        self.model_path = self.dir / "m.pt"
+        torch.save(model.state_dict(), self.model_path)
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def read(self, path):
+        import csv
+        with open(path, newline="") as f:
+            return list(csv.reader(f))
+
+    def test_writes_header_and_one_row_per_point(self):
+        from tinydiff.export import main
+        for steps in (100, 10):
+            with self.subTest(steps=steps):
+                out = self.dir / f"p{steps}.csv"
+                main(["heart", "--model", str(self.model_path), "--n", "37", "--steps", str(steps), "--out", str(out)])
+                rows = self.read(out)
+                self.assertEqual(rows[0], ["x", "y"])
+                self.assertEqual(len(rows), 38)
+                self.assertTrue(all(len(r) == 2 for r in rows[1:]))
+
+    def test_same_seed_gives_same_points(self):
+        from tinydiff.export import main
+        a, b = self.dir / "a.csv", self.dir / "b.csv"
+        for out in (a, b):
+            main(["--model", str(self.model_path), "--n", "20", "--steps", "20", "--seed", "3", "--out", str(out)])
+        self.assertEqual(self.read(a), self.read(b))
+
+    def test_rejects_out_of_range_steps(self):
+        from tinydiff.export import main
+        with self.assertRaises(SystemExit):
+            main(["--model", str(self.model_path), "--steps", "0"])
+
+
 if __name__ == "__main__":
     unittest.main()
