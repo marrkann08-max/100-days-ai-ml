@@ -17,7 +17,7 @@ python -m venv .venv
 .venv\Scripts\python -m tinydiff
 ```
 
-Trained models for the four shapes are in `models/` (150 KB each). `python benchmark.py` retrains them (about 4 minutes). After setup, Windows users can also double-click `run.cmd`.
+Trained models for the four shapes are in `models/` (150 KB each). `python benchmark.py` retrains them (about 4 minutes); `schedules.py`, `targets.py` and `seeds.py` regenerate the other result tables. After setup, Windows users can also double-click `run.cmd`.
 
 | Key | Action |
 | --- | --- |
@@ -26,6 +26,18 @@ Trained models for the four shapes are in `models/` (150 KB each). `python bench
 | Drag | Draw your own shape (several strokes are fine) |
 | Enter | Learn your drawing (~10 s), then generate it |
 | C | Clear the drawing |
+| D | Fast mode: a 20-step DDIM walk instead of 100 DDPM steps |
+| P | Save a screenshot to `snapshots/` |
+
+### Without the window
+
+Generate points from a trained model and save them as CSV, for plotting or another program:
+
+```powershell
+.venv\Scripts\python -m tinydiff.export heart --n 2000 --steps 20 --out heart.csv
+```
+
+`--steps 100` runs the full DDPM walk and fewer uses DDIM; `--seed` makes runs repeatable and `--model` loads any saved model.
 
 ## How it works
 
@@ -103,4 +115,4 @@ Every table above samples from a single noise seed. `seeds.py` reloads the shipp
 .venv\Scripts\python -m unittest discover -s tests -v
 ```
 
-The tests check that the noise schedule ends near pure noise, that the forward process has the right variance, time-embedding shape and range, that MMD is 0 for identical clouds and large for different ones, that all shapes stay in range, and that a short training run lowers the loss and generates something closer to the data than noise.
+The tests check that the noise schedule ends near pure noise, that the forward process has the right variance, time-embedding shape and range, that MMD is 0 for identical clouds and large for different ones, that all shapes stay in range, that a short training run lowers the loss and generates something closer to the data than noise, that the ε, x₀ and v targets all convert back to the same noise and clean point (and train), and that the CSV exporter writes one row per point and repeats for a seed.
