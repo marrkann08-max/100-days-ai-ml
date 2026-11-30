@@ -1,0 +1,90 @@
+{
+ "args": {
+  "tokens": null,
+  "dim": 100,
+  "window": 5,
+  "epochs": 3,
+  "threads": 4
+ },
+ "seconds": 1465,
+ "tokens": 16718844,
+ "vocab": 71290,
+ "summary": {
+  "semantic": 0.31221057762612725,
+  "syntactic": 0.33827311696264545,
+  "overall": 0.3295565699380502,
+  "coverage": 0.6277118297175603
+ },
+ "sections": {
+  "capital-common-countries": {
+   "correct": 291,
+   "asked": 506,
+   "total": 506
+  },
+  "capital-world": {
+   "correct": 536,
+   "asked": 1452,
+   "total": 4524
+  },
+  "currency": {
+   "correct": 49,
+   "asked": 268,
+   "total": 866
+  },
+  "city-in-state": {
+   "correct": 254,
+   "asked": 1571,
+   "total": 2467
+  },
+  "family": {
+   "correct": 151,
+   "asked": 306,
+   "total": 506
+  },
+  "gram1-adjective-to-adverb": {
+   "correct": 110,
+   "asked": 756,
+   "total": 992
+  },
+  "gram2-opposite": {
+   "correct": 38,
+   "asked": 306,
+   "total": 812
+  },
+  "gram3-comparative": {
+   "correct": 468,
+   "asked": 1260,
+   "total": 1332
+  },
+  "gram4-superlative": {
+   "correct": 119,
+   "asked": 506,
+   "total": 1122
+  },
+  "gram5-present-participle": {
+   "correct": 197,
+   "asked": 992,
+   "total": 1056
+  },
+  "gram6-nationality-adjective": {
+   "correct": 1008,
+   "asked": 1371,
+   "total": 1599
+  },
+  "gram7-past-tense": {
+   "correct": 311,
+   "asked": 1332,
+   "total": 1560
+  },
+  "gram8-plural": {
+   "correct": 359,
+   "asked": 992,
+   "total": 1332
+  },
+  "gram9-plural-verbs": {
+   "correct": 152,
+   "asked": 650,
+   "total": 870
+  }
+ }
+}
