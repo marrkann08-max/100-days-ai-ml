@@ -39,6 +39,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 027 | **Sudoku Lens** | Photo to solved sudoku: OpenCV grid finding and two-pass perspective correction, an MLP digit reader trained only on rendered fonts, and sudoku's own rules repairing misreads (solve rate up to 88% on unseen fonts) | [Setup & source](projects/027-sudoku-lens) |
 | 028 | **Tiny Diffusion** | A from-scratch DDPM with DDIM sampling turns 2D noise into spirals, moons and hearts (or a shape you draw); Fourier input features bring samples to within a hair of real data, and v-prediction is the first fix that helps the hardest shape | [Setup & source](projects/028-tiny-diffusion) |
 | 029 | **Four Zero** | AlphaZero-style Connect Four learned from self-play alone: a policy-value CNN steers tree search, rises from a 0.25 to a 0.69 score against a win-or-block player in 6 generations, then drifts without a gate | [Setup & source](projects/029-four-zero) |
+| 030 | **Word Atlas** | word2vec (skip-gram, negative sampling) from scratch on 17M words of Wikipedia, against PPMI + SVD counting: counting wins on 3M words (17.6% vs 10.3% on Google's analogies), they tie on all 17M (33.0% vs 32.5%), and the window trades grammar for meaning | [Setup & source](projects/030-word-atlas) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -85,7 +86,8 @@ projects/
 ├── 026-anomaly-watch/            PCA anomaly detection on a camera feed
 ├── 027-sudoku-lens/              reads and solves a photographed sudoku
 ├── 028-tiny-diffusion/           diffusion model from noise to shape, in 2D
-└── 029-four-zero/                Connect Four learned from self-play, AlphaZero style
+├── 029-four-zero/                Connect Four learned from self-play, AlphaZero style
+└── 030-word-atlas/               word2vec from scratch vs. counting, with a map of meaning
 ```
 
 ## Running a project
