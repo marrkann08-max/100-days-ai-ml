@@ -38,6 +38,7 @@ I'm [Keshav](https://keshavmarkan.com), a computer science student at Conestoga 
 | 026 | **Anomaly Watch** | From-scratch PCA learns what normal looks like on a camera and flags what it can't rebuild: catches a visitor standing still with no false alarms from flickering light or a lamp, where frame differencing and background subtraction fail | [Setup & source](projects/026-anomaly-watch) |
 | 027 | **Sudoku Lens** | Photo to solved sudoku: OpenCV grid finding and two-pass perspective correction, an MLP digit reader trained only on rendered fonts, and sudoku's own rules repairing misreads (solve rate up to 88% on unseen fonts) | [Setup & source](projects/027-sudoku-lens) |
 | 028 | **Tiny Diffusion** | A from-scratch DDPM with DDIM sampling turns 2D noise into spirals, moons and hearts (or a shape you draw); Fourier input features bring samples to within a hair of real data, and v-prediction is the first fix that helps the hardest shape | [Setup & source](projects/028-tiny-diffusion) |
+| 029 | **Four Zero** | AlphaZero-style Connect Four learned from self-play alone: a policy-value CNN steers tree search, rises from a 0.25 to a 0.69 score against a win-or-block player in 6 generations, then drifts without a gate | [Setup & source](projects/029-four-zero) |
 
 The portfolio source lives in [keshav-portfolio](https://github.com/marrkann08-max/keshav-portfolio). The other projects are in this repository.
 
@@ -83,7 +84,8 @@ projects/
 ├── 025-voronoi-glass/            stained glass from photos via weighted Lloyd relaxation
 ├── 026-anomaly-watch/            PCA anomaly detection on a camera feed
 ├── 027-sudoku-lens/              reads and solves a photographed sudoku
-└── 028-tiny-diffusion/           diffusion model from noise to shape, in 2D
+├── 028-tiny-diffusion/           diffusion model from noise to shape, in 2D
+└── 029-four-zero/                Connect Four learned from self-play, AlphaZero style
 ```
 
 ## Running a project
