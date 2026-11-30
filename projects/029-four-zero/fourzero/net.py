@@ -26,7 +26,7 @@ class Block(nn.Module):
 
 
 class PolicyValueNet(nn.Module):
-    def __init__(self, channels=48, blocks=3):
+    def __init__(self, channels=32, blocks=2):          # small enough for ~1 ms per position on a CPU
         super().__init__()
         self.stem = nn.Sequential(nn.Conv2d(2, channels, 3, padding=1, bias=False), nn.BatchNorm2d(channels), nn.ReLU())
         self.body = nn.Sequential(*[Block(channels) for _ in range(blocks)])
@@ -38,7 +38,7 @@ class PolicyValueNet(nn.Module):
         h = self.body(self.stem(x))
         return self.policy(h), self.value(h).squeeze(-1)
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def evaluate(self, board):
         """(prior over the 7 columns with illegal ones zeroed, value) for one position."""
         self.eval()
