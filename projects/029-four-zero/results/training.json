@@ -1,0 +1,145 @@
+{
+ "args": {
+  "gens": 12,
+  "games": 50,
+  "sims": 40,
+  "steps": 300,
+  "window": 5,
+  "eval_games": 20,
+  "seed": 0
+ },
+ "generations": [
+  {
+   "gen": 1,
+   "positions": 995,
+   "first_player_wins": 0.5,
+   "draws": 0.02,
+   "policy_loss": 1.7716369342803955,
+   "value_loss": 0.17936990544199943,
+   "vs_random": 0.9,
+   "vs_greedy": 0.25,
+   "seconds": 137.4
+  },
+  {
+   "gen": 2,
+   "positions": 988,
+   "first_player_wins": 0.6,
+   "draws": 0.06,
+   "policy_loss": 1.6914229059219361,
+   "value_loss": 0.19740655809640884,
+   "vs_random": 1.0,
+   "vs_greedy": 0.425,
+   "seconds": 78.5
+  },
+  {
+   "gen": 3,
+   "positions": 965,
+   "first_player_wins": 0.66,
+   "draws": 0.04,
+   "policy_loss": 1.6212949872016906,
+   "value_loss": 0.20086031675338745,
+   "vs_random": 0.95,
+   "vs_greedy": 0.2,
+   "seconds": 68.1
+  },
+  {
+   "gen": 4,
+   "positions": 961,
+   "first_player_wins": 0.78,
+   "draws": 0.0,
+   "policy_loss": 1.6060452127456666,
+   "value_loss": 0.22931438118219374,
+   "vs_random": 0.95,
+   "vs_greedy": 0.325,
+   "seconds": 59.0
+  },
+  {
+   "gen": 5,
+   "positions": 907,
+   "first_player_wins": 0.7,
+   "draws": 0.02,
+   "policy_loss": 1.5721921229362488,
+   "value_loss": 0.23942356437444687,
+   "vs_random": 1.0,
+   "vs_greedy": 0.25,
+   "seconds": 69.8
+  },
+  {
+   "gen": 6,
+   "positions": 880,
+   "first_player_wins": 0.64,
+   "draws": 0.04,
+   "policy_loss": 1.4631471180915832,
+   "value_loss": 0.2774468278884888,
+   "vs_random": 1.0,
+   "vs_greedy": 0.125,
+   "seconds": 70.3
+  },
+  {
+   "gen": 7,
+   "positions": 771,
+   "first_player_wins": 0.82,
+   "draws": 0.0,
+   "policy_loss": 1.4249925327301025,
+   "value_loss": 0.2798979341983795,
+   "vs_random": 1.0,
+   "vs_greedy": 0.325,
+   "seconds": 61.8
+  },
+  {
+   "gen": 8,
+   "positions": 986,
+   "first_player_wins": 0.68,
+   "draws": 0.04,
+   "policy_loss": 1.4007660198211669,
+   "value_loss": 0.3013847553730011,
+   "vs_random": 0.95,
+   "vs_greedy": 0.4,
+   "seconds": 71.8
+  },
+  {
+   "gen": 9,
+   "positions": 1043,
+   "first_player_wins": 0.82,
+   "draws": 0.0,
+   "policy_loss": 1.3720179986953736,
+   "value_loss": 0.2801845118403435,
+   "vs_random": 1.0,
+   "vs_greedy": 0.475,
+   "seconds": 76.5
+  },
+  {
+   "gen": 10,
+   "positions": 921,
+   "first_player_wins": 0.94,
+   "draws": 0.0,
+   "policy_loss": 1.356461992263794,
+   "value_loss": 0.2398585507273674,
+   "vs_random": 1.0,
+   "vs_greedy": 0.5,
+   "seconds": 80.2
+  },
+  {
+   "gen": 11,
+   "positions": 911,
+   "first_player_wins": 0.74,
+   "draws": 0.0,
+   "policy_loss": 1.3406980514526368,
+   "value_loss": 0.24971707671880722,
+   "vs_random": 1.0,
+   "vs_greedy": 0.275,
+   "seconds": 81.0
+  },
+  {
+   "gen": 12,
+   "positions": 876,
+   "first_player_wins": 0.84,
+   "draws": 0.0,
+   "policy_loss": 1.3266827702522277,
+   "value_loss": 0.25023330181837083,
+   "vs_random": 1.0,
+   "vs_greedy": 0.125,
+   "seconds": 79.7
+  }
+ ]
+}
