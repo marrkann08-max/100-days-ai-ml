@@ -17,6 +17,20 @@ BG, GRID, YOU, AI = (12, 14, 22), (34, 60, 120), (255, 200, 120), (90, 176, 255)
 SIMS = 200
 
 
+def best_generation():
+    """The generation with the highest average tournament score (results/arena.json), if arena.py has run.
+
+    The newest generation is not always the strongest: without a gate that keeps
+    the previous network when the new one plays worse, self-play can drift.
+    """
+    import json
+    path = ROOT / "results" / "arena.json"
+    if not path.exists():
+        return None
+    progress = json.loads(path.read_text())["progress"]
+    return int(max(progress, key=lambda g: sum(progress[g].values())))
+
+
 class App:
     def __init__(self):
         pygame.init()
@@ -26,7 +40,8 @@ class App:
         self.font = pygame.font.SysFont("consolas", 17)
         self.big = pygame.font.SysFont("consolas", 26, bold=True)
         self.gens = sorted(int(p.stem.split("_")[1]) for p in (ROOT / "models").glob("gen_*.pt"))
-        self.gen_i = len(self.gens) - 1
+        best = best_generation()
+        self.gen_i = self.gens.index(best) if best in self.gens else len(self.gens) - 1
         self.human = 1                           # +1: you move first (yellow)
         self.load_net()
         self.new_game()
